@@ -1,0 +1,28 @@
+User-agent: *
+Allow: /
+Disallow: /kpverthyadmin/
+
+# AI / answer-engine crawlers are welcome to read the public site
+User-agent: GPTBot
+Allow: /
+Disallow: /kpverthyadmin/
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /kpverthyadmin/
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /kpverthyadmin/
+User-agent: ClaudeBot
+Allow: /
+Disallow: /kpverthyadmin/
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /kpverthyadmin/
+User-agent: PerplexityBot
+Allow: /
+Disallow: /kpverthyadmin/
+User-agent: Google-Extended
+Allow: /
+Disallow: /kpverthyadmin/
+
+Sitemap: https://vayow.in/sitemap.xml

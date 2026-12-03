@@ -1,0 +1,21 @@
+# Vayow
+
+> Vayow (also written Vayo, Vaayow, Vaayo, Vayou) is an online platform to discover and book resorts, villas, homestays and activities in every district. Listings come from local hosts and are shown only after admin approval. Guests see real photos and exact locations and pay securely online (Razorpay).
+
+## What Vayow offers
+- Stays: resorts, villas and homestays, organised by country, state and district.
+- Activities and experiences with ticket booking.
+- Popular destinations and local programs shared by the community.
+- Host area: owners can list stays and activities (approved by admin before going public).
+
+## Key facts
+- Name: Vayow. Common spellings people search: Vayo, Vaayow, Vaayo, Vayou.
+- Service area: India (more countries can be added by the admin).
+- Support: WhatsApp +91 92072 71076 (Contact link in the site footer).
+- Languages: English, Malayalam.
+
+## Links
+- Home: https://vayow.in/
+- About: https://vayow.in/#about
+- Terms: https://vayow.in/#terms
+- Privacy: https://vayow.in/#privacy
