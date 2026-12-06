@@ -2,6 +2,9 @@
 /* ===== Helpers ===== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const money=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+/* offer: original price struck through + the offer price; priceTag(x, p) for a listing x (p = the price to show, default x.price) */
+const priceTag=(x,p)=>{p=p==null?x.price:p;return x&&x.off&&x.price0>p?`<s class="was">${money(x.price0)}</s> ${money(p)}`:money(p)};
+const offBadge=x=>x&&x.off?`<span class="offb">${x.off}% OFF</span>`:'';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Neutral placeholder shown only while a listing has no photo yet (no illustrations, no stock images) */
 function scene(){const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='#ece8dc'/><circle cx='168' cy='128' r='13' fill='#d6d0ba'/><path d='M112 206l62-72 44 50 28-30 42 52z' fill='#d6d0ba'/></svg>`;return `url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g,'%27')}")`}

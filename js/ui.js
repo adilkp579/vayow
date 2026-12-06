@@ -50,7 +50,7 @@ catch(x){btnFail(b,'Submit report');em.textContent=/too many/i.test(x.message||'
 /* ===== Cards ===== */
 const stars=r=>`★ ${r.rating.toFixed(1)}`;
 /* one card for stays and activities: open = detail function name, unit = night | ticket */
-const lcard=(x,open,img,sub,unit)=>`<article class="card go" onclick="${open}('${x.id}')" role="link" tabindex="0" onkeydown="if(event.key==='Enter')${open}('${x.id}')"><div class="im" style='background-image:${img}'></div><div class="b lcb"><div class="lct"><h3>${esc(x.name)}</h3><div class="sub">${sub}</div><div class="price">${money(x.price)}<span class="sub"> /${unit}</span></div></div><div class="dsa" data-did="${x.id}">${socBtns(x.id,dsoc(x.id))}</div></div></article>`;
+const lcard=(x,open,img,sub,unit)=>`<article class="card go" onclick="${open}('${x.id}')" role="link" tabindex="0" onkeydown="if(event.key==='Enter')${open}('${x.id}')"><div class="im" style='background-image:${img}'></div><div class="b lcb"><div class="lct"><h3>${esc(x.name)}</h3><div class="sub">${sub}</div><div class="price">${priceTag(x)}<span class="sub"> /${unit}</span>${offBadge(x)}</div></div><div class="dsa" data-did="${x.id}">${socBtns(x.id,dsoc(x.id))}</div></div></article>`;
 function card(r){return lcard(r,'detail',cover(r),`${esc(r.city)}, ${esc(r.state)}`,'night')}
 function fav(id){const i=S.favs.indexOf(id);i<0?S.favs.push(id):S.favs.splice(i,1);save();toast(i<0?'Saved to favourites':'Removed from favourites');const p=$('.page.on').id;go(p)}
 /* ===== Sliding tab highlight ===== */
