@@ -8,9 +8,9 @@ locPrefetch(); /* GPS + district lookup start NOW, in parallel with loading the 
 boot().finally(()=>{if(!(S.locMode==='manual'&&curLoc())&&S.places.length)setNoLoc(true); /* no chosen location yet: stay on the skeleton page until one is picked or detected */
  go(START);
  const loc=autoLoc(); /* current location is detected on every visit */
- /* the loading page stays until the district is known (or detection failed), but at least 3.2 s so the welcome animation and text can be read; a visitor who already chose a district manually does not wait */
+ /* the loading page stays until the district is known (or detection failed), but at least 2 s so the welcome animation and text can be read; a visitor who already chose a district manually does not wait */
  const wait=S.locMode==='manual'&&curLoc()?Promise.resolve():loc;
- wait.then(()=>setTimeout(()=>{hideSplash();openLocGate()},Math.max(0,3200-(Date.now()-T0))))});
+ wait.then(()=>setTimeout(()=>{hideSplash();openLocGate()},Math.max(0,2000-(Date.now()-T0))))});
 
 /* Scroll-linked search bar: it narrows while it rises, then slides into the header where the location button was (no jumps, no layout shift) */
 (()=>{let t=0;const cl=x=>Math.min(1,Math.max(0,x));

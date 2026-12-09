@@ -17,12 +17,12 @@ function go(p,pe){
 const cur=NAVS.get(NAVI);
 if(pe){navSet(pe.ctx);NAVI=pe.i}
 else{
-if(cur){cur.y=scrollY;if(cur.p==='home'){cur.ctx.HQ={...HQ,am:[...HQ.am]};cur.ctx.HST=HST}else if(cur.p==='resorts')cur.ctx.Q={...Q};else if(cur.p==='activities')cur.ctx.AC={...AC};else if(cur.p==='allprog')cur.ctx.PA={...PA}}
+if(cur){cur.y=scrollY;cur.h=[...document.querySelectorAll('#'+cur.p+' .hs')].map(e=>e.scrollLeft);if(cur.p==='home'){cur.ctx.HQ={...HQ,am:[...HQ.am]};cur.ctx.HST=HST}else if(cur.p==='resorts')cur.ctx.Q={...Q};else if(cur.p==='activities')cur.ctx.AC={...AC};else if(cur.p==='allprog')cur.ctx.PA={...PA}}
 const k=navKey(p);
 if(cur&&cur.p===p&&cur.k===k){cur.ctx=navCtx();try{history.replaceState({i:cur.i},'','#'+p)}catch(e){}}
 else{const e={i:++NAVN,p,k,y:0,ctx:navCtx()};NAVS.set(e.i,e);try{(cur?history.pushState:history.replaceState).call(history,{i:e.i},'','#'+p)}catch(x){}NAVI=e.i}}
 badge();document.body.classList.toggle('onhero',false);document.body.classList.toggle('hasbar',['home','resorts','activities'].includes(p));document.body.classList.toggle('onprof',p==='profile');$$('.page').forEach(x=>x.classList.toggle('on',x.id===p));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===navOf(p)));({home:rHome,resorts:rResorts,activities:rActs,detail:rDetail,place:rPlace,host:rHost,alldest:rAllDest,allprog:rAllProg,allres:rAllRes,dates:rDates,checkout:rCheckout,bookings:rBookings,profile:rProfile,about:rAbout,terms:rTerms,privacy:rPrivacy})[p]();
-if(pe){const y=pe.y||0,to=()=>scrollTo({top:y,behavior:'instant'});to();requestAnimationFrame(to);setTimeout(to,80)}else scrollTo({top:0,behavior:'instant'});if(window.sbUpd)sbUpd()}
+if(pe){const y=pe.y||0,h=pe.h||[],to=()=>{$$('#'+p+' .hs').forEach((e,i)=>{if(h[i]!=null)e.scrollLeft=h[i]});if(Math.abs(scrollY-y)>2)scrollTo({top:y,behavior:'instant'})};to();requestAnimationFrame(to);let st=0;const stop=()=>{st=1};addEventListener('touchstart',stop,{once:true,passive:true});addEventListener('wheel',stop,{once:true,passive:true});[80,250,600,1200].forEach(t=>setTimeout(()=>{if(NAVI===pe.i&&!st)to()},t))}else scrollTo({top:0,behavior:'instant'});if(window.sbUpd)sbUpd()}
 function goBack(fb){const c=NAVS.get(NAVI);if(c&&c.i>0&&history.length>1)history.back();else go(fb||'home')}
 addEventListener('popstate',e=>{let en=e.state&&NAVS.get(e.state.i);
 if(!en){const h=location.hash.slice(1),q=['home','resorts','activities','bookings','profile','about','terms','privacy'].includes(h)?h:'home';en={i:++NAVN,p:q,k:'',y:0,ctx:navCtx()};NAVS.set(en.i,en);try{history.replaceState({i:en.i},'','#'+q)}catch(x){}}

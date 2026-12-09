@@ -18,6 +18,7 @@
    }
    function placeGoDest(id) {
      const d = S.dests.find(x => x.id === id); if (!d) return;
+     recAdd('d', id);
      const pl = d.place_id ? placeById(d.place_id) : S.places.find(p => p.city.toLowerCase() === d.city.toLowerCase() && p.state.toLowerCase() === d.state.toLowerCase());
      PLC = { title: d.name || d.city, sub: `${d.city}, ${d.state}`, type: d.type, desc: d.desc, location: d.location, town: d.town, street: d.street, landmark: d.landmark, link: d.link, video: d.video, videos: d.videos || [], destId: d.id, placeId: pl ? pl.id : '', state: '', district: null,
        photos: d.photos.map(bgUrl) };
@@ -40,6 +41,14 @@
      return `<a class="btn o sm" style="text-decoration:none;display:inline-block" href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer">\u25b6 Watch video</a>`;
    }
    
+   /* Destinations about 5 km away (set by admin; two-way: if A lists B, B shows A too). Mobile: 1 card + half of the next. */
+   function nearHtml() {
+     if (!PLC.destId) return '';
+     const me = S.dests.find(x => x.id === PLC.destId); if (!me) return '';
+     const L = S.dests.filter(x => x.id !== me.id && ((me.nearby || []).includes(x.id) || (x.nearby || []).includes(me.id)));
+     if (!L.length) return '';
+     return `<div class="nbsec"><h3 class="pch">Nearby destinations <span class="sub">about 5 km</span></h3><div class="grid hs nbrow">${L.map(deCard).join('')}</div></div>`;
+   }
    function rPlace() {
      if (!PLC.title) return go('home');
      const hit = x => PLC.placeId ? x.place_id === PLC.placeId : !!PLC.state && (placeById(x.place_id) || {}).state === PLC.state;
@@ -56,9 +65,10 @@
    ${PLC.destId ? socBar(PLC.destId) : ''}
    ${PLC.desc ? `<p style="margin:16px 4px 0">${esc(PLC.desc)}</p>` : ''}
    ${PLC.town ? `<div class="sum"><div><span>Town</span><span>${esc(PLC.town)}</span></div><div><span>Street</span><span style="text-align:right">${esc(PLC.street)}</span></div>${PLC.landmark ? `<div><span>Landmark</span><span style="text-align:right">${esc(PLC.landmark)}</span></div>` : ''}</div>` : PLC.location ? `<div class="sum"><div><span>Location</span><span style="text-align:right">${esc(PLC.location)}</span></div></div>` : ''}
-   <div class="row" style="margin-left:4px">${PLC.link && safeUrl(PLC.link) ? `<a class="btn g sm" style="text-decoration:none;display:inline-block" href="${esc(safeUrl(PLC.link))}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>` : ''}${PLC.district ? `<button class="btn o sm" onclick="locSet('${PLC.district.id}')">Set as my location</button>` : ''}</div>
    ${vlinks.length ? `<div class="row" style="margin:14px 4px 0">${vlinks.filter(safeUrl).map((u, k) => `<a class="btn o sm" style="text-decoration:none;display:inline-block" href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer">\u25b6 Watch video ${k + 1}</a>`).join('')}</div>` : ''}
    ${famHtml()}
+   <div class="row" style="margin:16px 4px 0">${PLC.link && safeUrl(PLC.link) ? `<a class="btn g sm" style="text-decoration:none;display:inline-block" href="${esc(safeUrl(PLC.link))}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>` : ''}${PLC.district ? `<button class="btn o sm" onclick="locSet('${PLC.district.id}')">Set as my location</button>` : ''}</div>
+   ${nearHtml()}
    <div class="pcols">${col('Stays', stays, card, 'No stays here yet.')}${col('Activities', acts, actCard, 'No activities here yet.')}</div></div></section>`;
      const m = $('#plm'); let x0 = null;                      // swipe the main photo on touch screens
      m.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });

@@ -34,7 +34,7 @@
    function mapDest(r) {
      const ph = r.photos && r.photos.length ? r.photos : [r.photo];
      return { id: r.id, name: r.name || r.city, place_id: r.place_id, town: r.town || '', street: r.street || '', landmark: r.landmark || '', state: r.state, city: r.city, type: r.type, location: r.location, link: r.maps_link,
-       photos: ph, video: r.video_url || '', videos: (r.video_links && r.video_links.length) ? r.video_links : (r.video_url ? [r.video_url] : []), desc: r.description || '', created: Date.parse(r.created_at) };
+       photos: ph, video: r.video_url || '', videos: (r.video_links && r.video_links.length) ? r.video_links : (r.video_url ? [r.video_url] : []), desc: r.description || '', nearby: r.nearby || [], created: Date.parse(r.created_at) };
    }
    
    function mapProgram(r) {
@@ -90,7 +90,7 @@
      destinations: async () => chk(await SB.from('destinations').select('*').eq('status', 'published').order('created_at', { ascending: false })).map(mapDest),
      async submitDestination(p) {
        const id = crypto.randomUUID(), urls = [];
-       for (let i = 0; i < p.photos.length; i++) urls.push(await CLOUD.uploadPhoto(p.photos[i], 'destination'));   // R2, via the Worker
+       urls.push(...await Promise.all(p.photos.map(x => CLOUD.uploadPhoto(x, 'destination'))));   // R2, via the Worker; all photos at the same time, order kept
        const { error } = await SB.from('destinations').insert({ id, name: p.name, place_id: p.place_id, state: p.state, city: p.city, type: p.type, location: p.location,
          town: p.town, street: p.street, landmark: p.landmark || null, maps_link: p.maps_link, description: p.description, photo: urls[0], photos: urls, video_url: p.video_url || null, video_links: p.videos || [] });
        if (error) throw error;
@@ -100,7 +100,7 @@
      programs: async () => chk(await SB.from('programs').select('*').eq('status', 'published').or('program_date.gte.' + localDate(-1) + ',end_date.gte.' + localDate(-1)).order('program_date').order('start_time', { nullsFirst: false })).map(mapProgram),
      async submitProgram(p) {
        const id = crypto.randomUUID(), urls = [];
-       for (let i = 0; i < p.photos.length; i++) urls.push(await CLOUD.uploadPhoto(p.photos[i], 'destination'));   // same anonymous R2 scope as destination photos
+       urls.push(...await Promise.all(p.photos.map(x => CLOUD.uploadPhoto(x, 'destination'))));   // same anonymous R2 scope as destination photos
        const { error } = await SB.from('programs').insert({ id, name: p.name, place_id: p.place_id, state: p.state, city: p.city, town: p.town, street: p.street, landmark: p.landmark || null,
          location: p.location, maps_link: p.maps_link, photo: urls[0], photos: urls, program_date: p.date, end_date: p.end && p.end !== p.date ? p.end : null, start_time: p.time || null, is_free: p.free, price: p.free ? null : p.price, tickets_total: p.free ? null : (p.tickets || null), description: p.description, video_links: p.videos || [] });
        if (error) throw error;
@@ -146,10 +146,7 @@
        const u = (await SB.auth.getUser()).data.user;
        if (!u) throw new Error('Please log in again');
        const id = p.id || crypto.randomUUID(), photos = [];
-       for (let i = 0; i < p.photos.length; i++) {            // upload new (data:) photos to R2, keep existing URLs
-         const x = p.photos[i];
-         photos.push(x.startsWith('data:') ? await CLOUD.uploadPhoto(x, 'listing', SB) : x);
-       }
+       photos.push(...await Promise.all(p.photos.map(x => x.startsWith('data:') ? CLOUD.uploadPhoto(x, 'listing', SB) : x)));   // new (data:) photos go to R2 at the same time, existing URLs are kept, order kept
        let removed = [];
        if (p.id) { const old = await SB.from('listings').select('photos').eq('id', id).maybeSingle(); removed = ((old.data && old.data.photos) || []).filter(x => !photos.includes(x)); }
        const row = { owner_id: u.id, kind: p.kind, name: p.name, place_id: p.place_id, category: p.category, price: p.price,

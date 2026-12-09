@@ -23,7 +23,7 @@ $('#amx').oninput=e=>{AC.max=+e.target.value;$('#apv').textContent=money(AC.max)
 $('#areset').onclick=()=>{AC=ACDEF();rActs()};
 actList()}
 function actCard(a){return lcard(a,'aDetail',actImg(a),esc(a.city),'ticket')}
-function actList(){const L=allActs().filter(a=>(a.name+' '+a.city).toLowerCase().includes(AC.q.toLowerCase())&&(!AC.cat||a.cat===AC.cat)&&a.price<=AC.max&&(AC.all||inLoc(a))).sort((a,b)=>nearCmp(a,b)||(b.pop||0)-(a.pop||0)||b.rating-a.rating);
+function actList(){const AK=areaKeys(AC.q),L=allActs().filter(a=>((a.name+' '+a.city+' '+(a.town||'')+' '+a.state).toLowerCase().includes(AC.q.trim().toLowerCase())||AK.has(areaKey(a)))&&(!AC.cat||a.cat===AC.cat)&&a.price<=AC.max&&(AC.all||inLoc(a))).sort((a,b)=>nearCmp(a,b)||(b.pop||0)-(a.pop||0)||b.rating-a.rating);
 $('#ag').innerHTML=L.length?L.map(actCard).join(''):'<div class="empty" style="grid-column:1/-1"><h3>No activities found</h3><p>Try another destination or reset the filters.</p></div>'}
 function tForm(id){const a=actOf(id),types=typesOf(a,'act'),slots=['9:00 AM','1:00 PM','4:30 PM'];
 modal('Book tickets \u2014 '+esc(a.name),`<form id="tf" novalidate><div class="two"><div><label>Date<input type="date" id="td" min="${today()}"></label><div class="err" id="e_td"></div></div><div><label>Time slot<select id="ts">${slots.map(x=>`<option>${x}</option>`).join('')}</select></label></div><div><label>Name<input id="tn" value="${esc(S.profile.name)}"></label><div class="err" id="e_tn"></div></div>${contactHtml('t',S.profile.phone,S.profile.wa)}</div>

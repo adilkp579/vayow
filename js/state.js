@@ -13,6 +13,12 @@ const IMGS={}; /* photo URLs by listing id */
 const persist=()=>{const {pricing,props,prods,inbox,places,dests,progs,myProgs,states,famous,account,session,...keep}=S;return keep};
 const save=()=>{try{localStorage.setItem('vayow',JSON.stringify(persist()))}catch(e){toast('Storage full — changes not saved')};if(typeof badge==='function'&&$('#bd'))badge()};
 const all=()=>S.props.filter(p=>p.status==='Published');
+/* Search by place: a word that matches a destination name or a panchayat (town) pulls in EVERYTHING listed in that place
+   (stays, activities, destinations, programs with the same town + district + state). Works the same for a district or state word via text match. */
+const areaKey=x=>[x.town,x.city,x.state].map(s=>String(s||'').trim().toLowerCase()).join('|');
+function areaKeys(q){q=String(q||'').trim().toLowerCase();const k=new Set();if(q.length<2)return k;
+(S.dests||[]).forEach(d=>{if(`${d.name||''} ${d.town||''}`.toLowerCase().includes(q))k.add(areaKey(d))});
+[...all(),...S.prods.filter(p=>p.status==='Published'),...(S.progs||[])].forEach(x=>{if(String(x.town||'').toLowerCase().includes(q))k.add(areaKey(x))});return k}
 const find=id=>S.props.find(r=>r.id===id);
 const cover=r=>IMGS[r.id]?.[r.cover||0]?cssUrl(IMGS[r.id][r.cover||0]):r.img;
 const typesOf=(r,k)=>r.types&&r.types.length?r.types:(k==='act'?[{name:'Adult',price:r.price},{name:'Child',price:Math.round(r.price*.5)}]:Object.entries(ROOMS).map(([n,m])=>({name:n,price:Math.round(r.price*m)})));

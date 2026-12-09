@@ -130,6 +130,7 @@
      Approvals: '<path d="M5 12l5 5L20 7"/>',
      Countries: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 4 5.6 4 9s-1.4 6.4-4 9c-2.6-2.6-4-5.6-4-9s1.4-6.4 4-9z"/>',
      Destinations: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+     'Live destinations': '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><path d="M9.4 10.2l1.9 1.9 3.5-3.7"/>',
      Programs: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 15h6"/>',
      States: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
      Districts: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h2M14 8h2M8 12h2M14 12h2M10 21v-4h4v4"/>',
@@ -148,7 +149,7 @@
      'Owner payments': '<rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.500" r="2.500"/><path d="M7 6l2-3h6l2 3"/>'
    };
    const ico = n => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
-   const MENU = ['Overview', 'Approvals', 'Bookings', 'Owner payments', 'Pricing', 'Destinations', 'Programs', 'Countries', 'States', 'Districts', 'Resorts', 'Activities', 'Hero cards', 'Famous places', 'Home sections', 'All resorts', 'Filter options', 'Comments', 'Bugs', 'Owners'];
+   const MENU = ['Overview', 'Approvals', 'Bookings', 'Owner payments', 'Pricing', 'Destinations', 'Live destinations', 'Programs', 'Countries', 'States', 'Districts', 'Resorts', 'Activities', 'Hero cards', 'Famous places', 'Home sections', 'All resorts', 'Filter options', 'Comments', 'Bugs', 'Owners'];
    const states = () => { const m = new Map(); A.places.forEach(p => { const k = p.state.trim(); (m.get(k) || m.set(k, []).get(k)).push(p); }); return [...m.entries()].sort((x, y) => x[0].localeCompare(y[0])); };
    
    function lockNav() { document.body.style.overflow = ''; document.body.classList.toggle('navlock', !!A.nav && innerWidth < 900); }
@@ -158,7 +159,7 @@
    function render() {
      lockNav();
      const n = s => A.L.filter(x => x.status === s).length, dp = A.dests.filter(d => d.status === 'pending').length;
-     const badge = { Approvals: n('pending'), Destinations: dp, Programs: A.progs.filter(x => x.status === 'pending').length, Bugs: A.bugs.filter(b => b.status === 'open').length, Bookings: (typeof M !== 'undefined' && M.loaded) ? scopedB().filter(b => b.status === 'Pending').length : 0 }, cnt = { Countries: countries().length, States: states().length, Districts: A.places.length, Resorts: A.L.filter(l => l.kind === 'stay').length, Activities: A.L.filter(l => l.kind === 'activity').length, 'Hero cards': A.hero.length, 'Famous places': A.famous.length, Comments: A.cm.length, Owners: A.owners.length };
+     const badge = { Approvals: n('pending'), Destinations: dp, Programs: A.progs.filter(x => x.status === 'pending').length, Bugs: A.bugs.filter(b => b.status === 'open').length, Bookings: (typeof M !== 'undefined' && M.loaded) ? scopedB().filter(b => b.status === 'Pending').length : 0 }, cnt = { Countries: countries().length, States: states().length, Districts: A.places.length, Resorts: A.L.filter(l => l.kind === 'stay').length, Activities: A.L.filter(l => l.kind === 'activity').length, 'Hero cards': A.hero.length, 'Famous places': A.famous.length, Comments: A.cm.length, Owners: A.owners.length, 'Live destinations': A.dests.filter(d => d.status === 'published').length };
      const nav = MENU.map(t => `<button data-t="${t}" class="${t === A.tab ? 'on' : ''}">${ico(t)}<span>${t}</span>${badge[t] ? `<i class="abd">${badge[t]}</i>` : cnt[t] != null ? `<em>${cnt[t]}</em>` : ''}</button>`).join('');
      app.innerHTML = `<header class="ah"><div class="in"><div class="brand"><button class="amb" id="mb" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="mk"></span>Vayow <small>Admin</small></div><div class="ar"><span class="sub">${esc(A.user.email)}</span><button class="btn o sm" id="lo">Log out</button></div></div></header>
    <div class="ash${A.nav ? ' open' : ''}"><div class="asd"><div class="asx"><b>Menu</b><button id="mb2" aria-label="Close menu">&times;</button></div><div class="asn">${nav}</div></div><div class="ask"></div>
@@ -197,8 +198,12 @@
    <div class="hch" style="margin:12px 0">${[['all', 'All'], ['pending', 'Pending'], ['published', 'Published'], ['rejected', 'Rejected']].map(([v, l]) => `<button type="button" data-fl="${v}" class="${A.f === v ? 'on' : ''}">${l}</button>`).join('')}</div><div class="lst" id="lst"></div>`;
        $('#aq').oninput = e => { A.q = e.target.value; list(); }; list();
      } else if (A.tab === 'Destinations') {
-       const D = A.dests.filter(d => A.df === 'all' || d.status === A.df);
-       el.innerHTML = `<p class="sub" style="margin-bottom:10px">Destinations suggested by visitors with the + button. Approved ones appear in Popular destinations on the site.</p><div class="hch" style="margin:0 0 12px">${[['pending', 'Pending'], ['published', 'Published'], ['rejected', 'Rejected'], ['all', 'All']].map(([v, l]) => `<button type="button" data-fd="${v}" class="${A.df === v ? 'on' : ''}">${l}</button>`).join('')}</div>${D.length ? `<div class="lst">${D.map(drow).join('')}</div>` : '<div class="empty"><p>No destinations here.</p></div>'}`;
+       const dq = (A.dq || '').trim().toLowerCase();
+       const D = A.dests.filter(d => (A.df === 'all' || d.status === A.df) && (!dq || `${d.name || ''} ${d.city} ${d.state} ${d.town || ''} ${d.type || ''}`.toLowerCase().includes(dq)));
+       el.innerHTML = `<p class="sub" style="margin-bottom:10px">Destinations suggested by visitors with the + button. Approved ones appear in Popular destinations on the site.</p><input id="dsq" placeholder="Search destination, district, state or town" value="${esc(A.dq || '')}" style="margin-bottom:12px"><div class="hch" style="margin:0 0 12px">${[['pending', 'Pending'], ['published', 'Published'], ['rejected', 'Rejected'], ['all', 'All']].map(([v, l]) => `<button type="button" data-fd="${v}" class="${A.df === v ? 'on' : ''}">${l}</button>`).join('')}</div>${D.length ? `<div class="lst">${D.map(drow).join('')}</div>` : '<div class="empty"><p>No destinations here.</p></div>'}`;
+       $('#dsq').oninput = e => { A.dq = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#dsq'); if (i) { i.focus(); i.setSelectionRange(pos, pos); } };
+     } else if (A.tab === 'Live destinations') {
+       liveDestPanel(el);
      } else if (A.tab === 'Programs') {
        const D = A.progs.filter(d => A.pf === 'all' || d.status === A.pf);
        el.innerHTML = `<p class="sub" style="margin-bottom:10px">Programs suggested by visitors with the + button under Today's programs. Check the date, the Free / Paid entry and the venue, then approve. Approved programs show on Home on their program date.</p><div class="hch" style="margin:0 0 12px">${[['pending', 'Pending'], ['published', 'Published'], ['rejected', 'Rejected'], ['all', 'All']].map(([v, l]) => `<button type="button" data-fp="${v}" class="${A.pf === v ? 'on' : ''}">${l}</button>`).join('')}</div>${D.length ? `<div class="lst">${D.map(prow).join('')}</div>` : '<div class="empty"><p>No programs here.</p></div>'}`;
@@ -255,6 +260,95 @@
    <p class="sub" style="margin:0 0 12px">Problems reported by visitors from the site footer. Reply to the reporter by email, then mark the bug resolved.</p>
    <div class="hch" style="margin:0 0 14px">${[['open', 'Open'], ['resolved', 'Resolved'], ['all', 'All']].map(([v, l]) => `<button type="button" data-fb="${v}" class="${A.bf === v ? 'on' : ''}">${l}</button>`).join('')}</div>
    ${B.length ? `<div class="bug-grid">${B.map(card).join('')}</div>` : '<div class="empty"><h3>No bugs here</h3><p>Reports sent from the site footer will appear in this list.</p></div>'}`;
+   }
+   /* ---------- Live destinations: approved destinations grouped by state (state name on top), with Edit ---------- */
+   function liveDestPanel(el) {
+     const q = (A.ldq || '').trim().toLowerCase(), G = new Map();
+     A.dests.filter(d => d.status === 'published' && (!q || `${d.name || ''} ${d.city} ${d.state} ${d.town || ''} ${d.type || ''}`.toLowerCase().includes(q))).forEach(d => {
+       const k = String(d.state || '').trim(); (G.get(k) || G.set(k, []).get(k)).push(d); });
+     const S_ = [...G.entries()].sort((a, b) => a[0].localeCompare(b[0])), total = S_.reduce((n, [, L]) => n + L.length, 0);
+     const row = d => `<div class="bk"><div class="im" style="background-image:url('${esc((d.photos && d.photos[0]) || d.photo)}')"></div><div class="in"><span class="tag">${esc(d.type)}</span><h3>${esc(d.name || d.city)}</h3><div class="sub">${esc(d.city)}${d.town ? ' · ' + esc(d.town) : ''}</div><div class="row"><button class="btn g sm" data-a="dedit" data-id="${d.id}">Edit</button><button class="btn o sm" data-a="dview" data-id="${d.id}">View</button><button class="btn o sm" data-a="dnear" data-id="${d.id}">Add nearest destination${(d.nearby || []).length ? ' (' + d.nearby.length + ')' : ''}</button>${btn('dun', d.id, 'Unpublish', 'o')}${btn('ddel', d.id, 'Delete', 'd')}</div></div></div>`;
+     el.innerHTML = `<p class="sub" style="margin-bottom:10px">Approved destinations that are live on the site, grouped by state. Use <b>Edit</b> to change a destination's photos, name, place, links or description.</p>
+   <input id="ldq" placeholder="Search destination, district or town" value="${esc(A.ldq || '')}" style="margin-bottom:14px">
+   ${S_.length ? S_.map(([st, L]) => `<section class="lds"><h3 class="ldh">${esc(st)} <span class="sub">· ${L.length} destination${L.length === 1 ? '' : 's'}</span></h3><div class="lst">${L.sort((a, b) => String(a.name || a.city).localeCompare(String(b.name || b.city))).map(row).join('')}</div></section>`).join('') : `<div class="empty"><p>${q ? 'No live destination matches your search.' : 'No live destinations yet. Approve a destination in the Destinations section.'}</p></div>`}`;
+     $('#ldq').oninput = e => { A.ldq = e.target.value; const pos = e.target.selectionStart; liveDestPanel(el); const i = $('#ldq'); i.focus(); i.setSelectionRange(pos, pos); };
+   }
+   /* Nearest destinations (about 5 km): two-way. Adding B to A also adds A to B; removing removes both. No limit. */
+   function nearOf(d) { const set = new Set(d.nearby || []); A.R.dests.forEach(x => { if ((x.nearby || []).includes(d.id)) set.add(x.id); }); set.delete(d.id); return set; }
+   function nearForm(id) {
+     const d = A.R.dests.find(x => x.id === id); if (!d) return;
+     const pub = A.R.dests.filter(x => x.status === 'published' && x.id !== id), nm = x => esc(x.name || x.city);
+     modal('Nearest destinations', `<p class="sub" style="margin:0 0 10px">Destinations about 5 km from <b>${nm(d)}</b>. They show in "Nearby destinations" on both pages. Add as many as you like.</p>
+   <div id="nbadd"><b>Added</b><div id="nbl" class="lst" style="margin:8px 0 14px"></div></div>
+   <input id="nbq" placeholder="Search destination, district or town to add" autocomplete="off"><div id="nbr" class="lst" style="margin-top:10px;max-height:46vh;overflow:auto"></div>`);
+     const row = (x, on) => `<div class="bk" style="padding:8px 10px"><div class="im" style="background-image:url('${esc((x.photos && x.photos[0]) || x.photo)}');width:56px;height:44px;min-height:44px;flex:0 0 56px;border-radius:10px;background-size:cover;background-position:center"></div><div class="in" style="display:flex;align-items:center;gap:8px;justify-content:space-between"><div><b>${nm(x)}</b><div class="sub">${esc(x.city)}, ${esc(x.state)}</div></div><button class="btn ${on ? 'd' : 'g'} sm" data-nb="${x.id}">${on ? 'Remove' : 'Add'}</button></div></div>`;
+     const draw = () => {
+       const cur = nearOf(d), q = $('#nbq').value.trim().toLowerCase();
+       const have = pub.filter(x => cur.has(x.id));
+       $('#nbl').innerHTML = have.length ? have.map(x => row(x, true)).join('') : '<div class="sub">None added yet.</div>';
+       const rest = pub.filter(x => !cur.has(x.id) && (!q || `${x.name || ''} ${x.city} ${x.state} ${x.town || ''}`.toLowerCase().includes(q)));
+       $('#nbr').innerHTML = rest.length ? rest.slice(0, 60).map(x => row(x, false)).join('') : '<div class="sub">No destination found.</div>';
+     };
+     draw(); $('#nbq').oninput = draw; dlg.addEventListener('close', () => { if (A.tab === 'Live destinations') render(); }, { once: true });
+     dlg.onclick = async e => {
+       const b = e.target.closest('[data-nb]'); if (!b) return;
+       const o = A.R.dests.find(x => x.id === b.dataset.nb); if (!o) return;
+       const add = b.textContent.trim() === 'Add'; b.disabled = true;
+       const upd = (x, other) => { const s = new Set(x.nearby || []); add ? s.add(other) : s.delete(other); return [...s]; };
+       const a1 = upd(d, o.id), a2 = upd(o, d.id);
+       const r = await Promise.all([SB.from('destinations').update({ nearby: a1 }).eq('id', d.id), SB.from('destinations').update({ nearby: a2 }).eq('id', o.id)]);
+       if (r[0].error || r[1].error) { b.disabled = false; return toast((r[0].error || r[1].error).message || 'Could not save (run supabase/schema.sql first)'); }
+       d.nearby = a1; o.nearby = a2; draw();
+     };
+   }
+   function destForm(id) {
+     const d = A.R.dests.find(x => x.id === id) || A.dests.find(x => x.id === id); if (!d) return;
+     const ph = [...((d.photos && d.photos.length) ? d.photos : (d.photo ? [d.photo] : []))], sts = [...new Set(A.R.places.map(p => p.state.trim()))].sort((a, b) => a.localeCompare(b));
+     const types = [...new Set(A.R.dests.map(x => String(x.type || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+     const cur = A.R.places.find(p => p.id === d.place_id) || A.R.places.find(p => p.state.trim().toLowerCase() === String(d.state).trim().toLowerCase() && p.city.trim().toLowerCase() === String(d.city).trim().toLowerCase());
+     const st0 = cur ? cur.state.trim() : '';
+     modal('Edit destination', `<form id="df" novalidate>
+   <p class="sub" style="margin:0 0 6px"><b>Photos</b> · up to 3 (1 main + 2 more). Landscape, <b>960 × 540 px (16:9)</b> or larger, under 8 MB each; cropped to 16:9 automatically.</p>
+   <div class="slots wide">${slotsHtml('dsl', true)}</div><div class="err" id="e_dph"></div>
+   <div style="margin-top:12px">${fld('dnm', 'Destination name', d.name || '', 'text', 'e.g. Papanasam Beach')}</div>
+   <div class="two" style="margin-top:12px"><div><label>State<select id="dst">${sts.map(s => `<option${s === st0 ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select></label><div class="err" id="e_dst"></div></div>
+   <div><label>District<select id="dci"></select></label><div class="err" id="e_dci"></div></div></div>
+   <div class="two" style="margin-top:12px">${fld('dtw', 'Town', d.town || '', 'text', 'e.g. Panchayath')}${fld('dsr', 'Street', d.street || '', 'text', 'e.g. Cliff Road')}</div>
+   <div style="margin-top:12px">${fld('dlm', 'Landmark (optional)', d.landmark || '', 'text', 'e.g. Near the lighthouse')}</div>
+   <div style="margin-top:12px">${fld('dmp', 'Google Maps link', d.maps_link || '', 'url', 'https://maps.app.goo.gl/...')}</div>
+   <div style="margin-top:12px"><p class="sub" style="margin:0 0 4px"><b>Video links</b> · optional, up to 5. YouTube, Instagram (post/reel) or Facebook.</p><div id="dvw"></div><div class="err" id="e_dvd"></div><button type="button" class="btn o sm" id="dvadd">+ Add more link</button></div>
+   <div style="margin-top:12px">${fld('dty', 'Type of location', d.type || '', 'text', 'e.g. Beach', 'list="dtl" maxlength="40"')}<datalist id="dtl">${types.map(t => `<option value="${esc(t)}">`).join('')}</datalist></div>
+   <label style="margin-top:12px">Description (optional)<textarea id="dde" rows="3" maxlength="600">${esc(d.description || '')}</textarea></label>
+   <div class="row"><button class="btn g" id="dgo">Save changes</button></div></form>`);
+     const fillDistricts = sel => { const s = $('#dst').value; $('#dci').innerHTML = A.R.places.filter(p => p.state.trim() === s).sort((a, b) => a.city.localeCompare(b.city)).map(p => `<option value="${p.id}">${esc(p.city)}</option>`).join(''); if (sel) $('#dci').value = sel; };
+     $('#dst').onchange = () => fillDistricts(''); fillDistricts(cur ? cur.id : '');
+     const DV = vlRows($('#dvw'), $('#dvadd'), $('#e_dvd'), (d.video_links && d.video_links.length) ? d.video_links : (d.video_url ? [d.video_url] : []));
+     photoSlots('#df', 'dsl', ph, $('#e_dph'), crop169, true);
+     $('#df').onsubmit = async e => {
+       e.preventDefault(); $$('#df .err').forEach(x => x.textContent = '');
+       const v = i => $('#' + i).value.trim(), E = {}, pl = A.R.places.find(p => p.id === v('dci'));
+       if (!ph[0]) E.dph = 'Add the main photo';
+       if (v('dnm').length < 2 || v('dnm').length > 80) E.dnm = 'Enter the destination name (2 to 80 characters)';
+       if (!pl) E.dci = 'Choose a district';
+       if (v('dtw') && (v('dtw').length < 2 || v('dtw').length > 60)) E.dtw = 'Use 2 to 60 characters';
+       if (v('dsr') && (v('dsr').length < 2 || v('dsr').length > 100)) E.dsr = 'Use 2 to 100 characters';
+       if (v('dlm') && (v('dlm').length < 2 || v('dlm').length > 80)) E.dlm = 'Use 2 to 80 characters';
+       if (!MAPS_OK.test(v('dmp'))) E.dmp = 'Paste a Google Maps link (google.com/maps or maps.app.goo.gl)';
+       if (DV.get().some(x => !videoEmbed(x))) E.dvd = 'Use a full YouTube, Instagram (post/reel) or Facebook video link';
+       if (v('dty').length < 2 || v('dty').length > 40) E.dty = 'Type must be 2 to 40 characters';
+       if (Object.keys(E).length) { for (const k in E) $('#e_' + k).textContent = E[k]; return; }
+       const b = $('#dgo'); b.disabled = true; b.textContent = 'Saving…';
+       try {
+         const urls = [];
+         for (let i = 0; i < 3; i++) { const x = ph[i]; if (!x) continue; urls.push(x.startsWith('data:') ? await CLOUD.uploadPhoto(x, 'destination', SB) : x); }
+         const loc = [v('dsr'), v('dtw')].filter(Boolean).join(', ') + (v('dlm') ? ` (near ${v('dlm')})` : '');
+         const row = { name: v('dnm'), place_id: pl.id, state: pl.state, city: pl.city, type: v('dty'), location: loc.length >= 3 ? loc : (d.location || pl.city), town: v('dtw') || null, street: v('dsr') || null, landmark: v('dlm') || null,
+           maps_link: v('dmp'), photo: urls[0], photos: urls, video_url: DV.get()[0] || null, video_links: DV.get(), description: v('dde') };
+         const { error } = await SB.from('destinations').update(row).eq('id', id);
+         if (error) throw error;
+         dlg.close(); await loadAll(); render(); toast('Destination updated');
+       } catch (err) { b.disabled = false; b.textContent = 'Save changes'; toast(err.message || 'Could not save'); }
+     };
    }
    /* ---------- Comments on destinations: admin can remove any (rude / 18+ / spam) ---------- */
    function cmPanel(el) {
@@ -422,7 +516,7 @@
      modal(esc(d.name || d.city), `<div class="ph3">${(d.photos && d.photos.length ? d.photos : [d.photo]).map(u => `<div style="background-image:url('${esc(u)}')"></div>`).join('')}</div>
    <div class="sum"><div><span>Status</span><span class="tag ${tagCls(d.status)}">${ST[d.status]}</span></div><div><span>Type</span><span>${esc(d.type)}</span></div><div><span>State</span><span>${esc(d.state)}</span></div><div><span>District</span><span>${esc(d.city)}</span></div>${d.town ? `<div><span>Town</span><span>${esc(d.town)}</span></div><div><span>Street</span><span style="text-align:right">${esc(d.street)}</span></div>${d.landmark ? `<div><span>Landmark</span><span style="text-align:right">${esc(d.landmark)}</span></div>` : ''}` : `<div><span>Location</span><span style="text-align:right">${esc(d.location)}</span></div>`}</div>
    ${d.description ? `<p>${esc(d.description)}</p>` : ''}${d.review_note ? `<p class="sub">Last note: ${esc(d.review_note)}</p>` : ''}
-   <div class="row"><a class="btn o" style="text-decoration:none;display:inline-block" href="${esc(safeUrl(d.maps_link))}" target="_blank" rel="noopener noreferrer">Check on Google Maps</a>${((d.video_links && d.video_links.length) ? d.video_links : (d.video_url ? [d.video_url] : [])).map((u, k) => `<a class="btn o" style="text-decoration:none;display:inline-block" href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer">Open video ${k + 1}</a>`).join('')}${d.status !== 'published' ? `<button class="btn g" data-a="dok" data-id="${d.id}">Approve</button>` : ''}${d.status !== 'rejected' ? `<button class="btn d" data-a="dno" data-id="${d.id}">Reject</button>` : ''}</div>`);
+   <div class="row"><button class="btn o" data-a="dedit" data-id="${d.id}">Edit</button><a class="btn o" style="text-decoration:none;display:inline-block" href="${esc(safeUrl(d.maps_link))}" target="_blank" rel="noopener noreferrer">Check on Google Maps</a>${((d.video_links && d.video_links.length) ? d.video_links : (d.video_url ? [d.video_url] : [])).map((u, k) => `<a class="btn o" style="text-decoration:none;display:inline-block" href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer">Open video ${k + 1}</a>`).join('')}${d.status !== 'published' ? `<button class="btn g" data-a="dok" data-id="${d.id}">Approve</button>` : ''}${d.status !== 'rejected' ? `<button class="btn d" data-a="dno" data-id="${d.id}">Reject</button>` : ''}</div>`);
    }
    
    function preview(id) {
@@ -681,6 +775,8 @@
            const { error } = await SB.from('programs').delete().eq('id', id);
            if (error) throw error; await loadAll(); render(); toast('Program deleted'); });
          case 'dview': return dreview(id);
+         case 'dedit': return destForm(id);
+         case 'dnear': return nearForm(id);
          case 'dok': dlg.open && dlg.close(); return setDestStatus(id, 'published');
          case 'dno': return rejectBox(id, 'd');
          case 'dun': return ask('Unpublish this destination? It will disappear from Popular destinations.', 'Unpublish', () => setDestStatus(id, 'pending'));

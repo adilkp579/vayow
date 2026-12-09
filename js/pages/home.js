@@ -1,9 +1,12 @@
 /* ===== Home ===== */
 /* ===== Recently visited (shown at the top of the Home search box) ===== */
 function recAdd(k,id){try{const a=JSON.parse(localStorage.getItem('vy_recent')||'[]').filter(x=>!(x.k===k&&x.id===id));a.unshift({k,id});localStorage.setItem('vy_recent',JSON.stringify(a.slice(0,5)))}catch(e){}}
-function recList(){try{return JSON.parse(localStorage.getItem('vy_recent')||'[]').map(x=>{const r=x.k==='a'?actOf(x.id):find(x.id);return r?{k:x.k,r}:null}).filter(Boolean)}catch(e){return[]}}
+const recOf=(k,id)=>k==='a'?actOf(id):k==='p'?(S.progs.find(x=>x.id===id)||(S.myProgs||[]).find(x=>x.id===id)):k==='d'?S.dests.find(x=>x.id===id):find(id);
+const recImg=(k,r)=>k==='a'?actImg(r):k==='r'?cover(r):cssUrl((r.photos&&r.photos[0])||r.photo||'');
+const recGo={r:'detail',a:'aDetail',p:'progOpen',d:'placeGoDest'};
+function recList(){try{return JSON.parse(localStorage.getItem('vy_recent')||'[]').map(x=>{const r=recGo[x.k]&&recOf(x.k,x.id);return r?{k:x.k,r}:null}).filter(Boolean).slice(0,5)}catch(e){return[]}}
 function recentHtml(){const L=recList();if(!L.length)return'';
-return`<div class="hrec"><div class="hrec-t">${L.map(({k,r})=>`<div class="hrs"><span class="hth" style='background-image:${k==='a'?actImg(r):cover(r)}'></span><span class="htx"><b>${esc(r.name)}</b><small>Recently Visited</small></span><button type="button" class="hvis" onclick="${k==='a'?'aDetail':'detail'}('${r.id}')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>VISIT</button></div>`).join('')}</div>${L.length>1?`<div class="hrd">${L.map((_,i)=>`<i class="${i?'':'a'}"></i>`).join('')}</div>`:''}</div>`}
+return`<div class="hrec"><div class="hrec-t">${L.map(({k,r})=>`<div class="hrs"><span class="hth" style='background-image:${recImg(k,r)}'></span><span class="htx"><b>${esc(r.name||r.city)}</b><small>Recently Visited</small></span><button type="button" class="hvis" onclick="${recGo[k]}('${esc(r.id)}')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>VISIT</button></div>`).join('')}</div>${L.length>1?`<div class="hrd">${L.map((_,i)=>`<i class="${i?'':'a'}"></i>`).join('')}</div>`:''}</div>`}
 function rHome(){const L=curLoc(),inL=x=>!L||x.place_id===L.id,at=L?' in '+esc(L.city):'',stays=all().filter(inL).sort((a,b)=>nearCmp(a,b)||b.rating-a.rating),acts=allActs().filter(inL).sort((a,b)=>nearCmp(a,b)||b.rating-a.rating),pickS=(()=>{const f=stays.filter(x=>x.feat);return f.length?f:stays.slice(0,8)})(),pickA=(()=>{const f=acts.filter(x=>x.feat);return f.length?f:acts.slice(0,8)})(),none=t=>`<div class="empty" style="flex:1 0 100%">${t}</div>`;
 $('#home').innerHTML=`<section class="htop"><div class="wrap"><img class="hbird" src="img/bird.webp" alt="" aria-hidden="true" decoding="async"><p class="hi1">Welcome</p><h1 class="hi2">Find your<br class="hbr"> perfect escape<br class="hbr"> with <em>Vayow</em></h1></div></section>
 <div class="sbar"><div class="wrap sbw"><form class="hsr" id="hsr">${SRCH}<input id="hq" placeholder="Search resort, place or activity" enterkeyhint="search" autocomplete="off"><span class="vr"></span><button type="button" class="hfl" aria-label="Filters" aria-expanded="false">${FLTR}</button></form>
@@ -72,10 +75,14 @@ return (s==='res'?typeChips('data-k="type"',HQ.type):'')+(s==='act'?catChips('da
 function hFilter(){const q=HQ.q.trim().toLowerCase(),active=!!q||HQ.show!=='all'||!!HQ.type||!!HQ.cat||HQ.max<20000||HQ.am.length>0;
 $('#home').classList.toggle('hsearch',active);$('#hres').hidden=!active;if(!active)return;
 const srt={near:(a,b)=>nearCmp(a,b)||b.pop-a.pop,pop:(a,b)=>b.pop-a.pop,pl:(a,b)=>a.price-b.price,ph:(a,b)=>b.price-a.price,rt:(a,b)=>b.rating-a.rating}[HQ.sort];
-const R=HQ.show==='act'?[]:all().filter(r=>(`${r.name} ${r.city} ${r.state} ${r.type}`).toLowerCase().includes(q)&&r.price<=HQ.max&&(HQ.show!=='res'||((!HQ.type||r.type===HQ.type)&&HQ.am.every(a=>r.am.includes(a))))).sort(srt);
-const A=HQ.show==='res'?[]:allActs().filter(a=>(`${a.name} ${a.city} ${a.cat}`).toLowerCase().includes(q)&&a.price<=HQ.max&&(HQ.show!=='act'||!HQ.cat||a.cat===HQ.cat)).sort(srt);
-const n=R.length+A.length;
-$('#hres').innerHTML=`<div class="hrh"><b>${n} result${n==1?'':'s'}</b><button type="button" class="hclr" onclick="HQ=HQDEF();rHome()">Clear</button></div>${R.length?`<h3 class="hrt">Resorts</h3><div class="grid hg">${R.map(card).join('')}</div>`:''}${A.length?`<h3 class="hrt">Activities</h3><div class="grid hg">${A.map(actCard).join('')}</div>`:''}${n?'':'<div class="empty"><h3>No matches</h3><p>Try another word or reset the filters.</p></div>'}`}
+const AK=areaKeys(q),inArea=x=>AK.has(areaKey(x));
+const R=HQ.show==='act'?[]:all().filter(r=>((`${r.name} ${r.city} ${r.state} ${r.type} ${r.town||''}`).toLowerCase().includes(q)||inArea(r))&&r.price<=HQ.max&&(HQ.show!=='res'||((!HQ.type||r.type===HQ.type)&&HQ.am.every(a=>r.am.includes(a))))).sort(srt);
+const A=HQ.show==='res'?[]:allActs().filter(a=>((`${a.name} ${a.city} ${a.cat} ${a.town||''}`).toLowerCase().includes(q)||inArea(a))&&a.price<=HQ.max&&(HQ.show!=='act'||!HQ.cat||a.cat===HQ.cat)).sort(srt);
+const wide=HQ.show==='all'&&!!q&&!HQ.type&&!HQ.cat&&!HQ.am.length;   // destinations + programs only for a plain word search
+const D=wide?S.dests.filter(d=>(`${d.name||''} ${d.city} ${d.state} ${d.town||''} ${d.type||''}`).toLowerCase().includes(q)||inArea(d)):[];
+const P=wide?S.progs.filter(p=>(`${p.name} ${p.city} ${p.state} ${p.town||''}`).toLowerCase().includes(q)||inArea(p)).sort(progSort):[];
+const n=R.length+A.length+D.length+P.length;
+$('#hres').innerHTML=`<div class="hrh"><b>${n} result${n==1?'':'s'}</b><button type="button" class="hclr" onclick="HQ=HQDEF();rHome()">Clear</button></div>${R.length?`<h3 class="hrt">Resorts</h3><div class="grid hg">${R.map(card).join('')}</div>`:''}${A.length?`<h3 class="hrt">Activities</h3><div class="grid hg">${A.map(actCard).join('')}</div>`:''}${D.length?`<h3 class="hrt">Destinations</h3><div class="grid hs">${D.map(deCard).join('')}</div>`:''}${P.length?`<h3 class="hrt">Programs</h3><div class="grid hs">${P.map(progCard).join('')}</div>`:''}${n?'':'<div class="empty"><h3>No matches</h3><p>Try another word or reset the filters.</p></div>'}`}
 function hBindX(){
 $$('#hfx .hch').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=g.dataset.k,v=b.dataset.v;if(k==='am'){HQ.am=HQ.am.includes(v)?HQ.am.filter(x=>x!==v):[...HQ.am,v];b.classList.toggle('on')}else{HQ[k]=v;$$('button',g).forEach(x=>x.classList.toggle('on',x===b))}hFilter()});
 const so=$('#hsort');so.value=HQ.sort;so.onchange=()=>{HQ.sort=so.value;hFilter()};

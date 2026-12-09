@@ -384,3 +384,8 @@ body.adm{--green:#1c2733;--navy:#1c2733;--gold:#5b4fe0;--vi:#5b4fe0;--vt:#eeedff
 @keyframes admIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .adm #pn{animation:admIn .35s ease both}
 @media(prefers-reduced-motion:reduce){.adm #pn{animation:none}.adm .stc,.adm .bk{transition:none}}
+
+/* ===== Live destinations (grouped by state) ===== */
+.lds{margin:0 0 26px}
+.ldh{margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid #c5a46d;font-size:1.25rem}
+.ldh .sub{font-size:.85rem;font-weight:500}
