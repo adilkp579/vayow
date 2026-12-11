@@ -20,7 +20,7 @@
      const d = S.dests.find(x => x.id === id); if (!d) return;
      recAdd('d', id);
      const pl = d.place_id ? placeById(d.place_id) : S.places.find(p => p.city.toLowerCase() === d.city.toLowerCase() && p.state.toLowerCase() === d.state.toLowerCase());
-     PLC = { title: d.name || d.city, sub: `${d.city}, ${d.state}`, type: d.type, desc: d.desc, location: d.location, town: d.town, street: d.street, landmark: d.landmark, link: d.link, video: d.video, videos: d.videos || [], destId: d.id, placeId: pl ? pl.id : '', state: '', district: null,
+     PLC = { title: d.name || d.city, sub: `${d.city}, ${d.state}`, type: d.type, desc: d.desc, location: d.location, town: d.town, tag: d.tag, street: d.street, landmark: d.landmark, link: d.link, video: d.video, videos: d.videos || [], destId: d.id, placeId: pl ? pl.id : '', state: '', district: null,
        photos: d.photos.map(bgUrl) };
      go('place');
    }
@@ -60,10 +60,11 @@
      PLG = [...PLC.photos, ...vemb.filter(Boolean)]; PLI = 0;
      const col = (h, L, fn, none) => `<div class="pcol"><h3 class="pch">${h} <span class="sub">${L.length}</span></h3><div class="pcards">${L.length ? L.map(fn).join('') : `<div class="empty">${none}</div>`}</div></div>`;
      $('#place').innerHTML = `<section style="padding-top:100px"><div class="wrap"><button class="btn o sm" style="margin-left:4px" onclick="goBack('home')">\u2190 Back</button>
-   <div class="phero" id="plm" style='background-image:${PLC.photos[0]}'><div class="phb">${PLC.type ? `<span class="tag">${esc(PLC.type)}</span>` : ''}<h1>${esc(PLC.title)}</h1><div class="sub">${esc(PLC.sub)} · ${stays.length} stay${stays.length === 1 ? '' : 's'} · ${acts.length} activit${acts.length === 1 ? 'y' : 'ies'}</div></div></div>
+   <div class="phero" id="plm" style='background-image:${PLC.photos[0]}'><div class="phb">${PLC.type ? `<span class="tag">${esc(PLC.type)}</span>` : ''}<h1>${esc(PLC.title)}</h1></div></div>
    ${PLG.length > 1 ? `<div class="pts pplts">${PLG.map((x, i) => typeof x === 'string' ? `<button class="pt${i ? '' : ' on'}" aria-label="Photo ${i + 1}" onclick="plSet(${i})" style='background-image:${x}'></button>` : `<button class="pt pv" aria-label="Play ${x.label} video" onclick="plSet(${i})"><i>\u25b6</i><small>${x.label}</small></button>`).join('')}</div>` : ''}
+   <div class="pinfo"><b>${esc(PLC.sub)}</b><span>${stays.length} stay${stays.length === 1 ? '' : 's'} \u00b7 ${acts.length} activit${acts.length === 1 ? 'y' : 'ies'}</span></div>
    ${PLC.destId ? socBar(PLC.destId) : ''}
-   ${PLC.desc ? `<p style="margin:16px 4px 0">${esc(PLC.desc)}</p>` : ''}
+   ${PLC.tag ? `<h2 class="tgl" style="margin:18px 4px 0">${esc(PLC.tag)}</h2>` : ''}${PLC.desc ? `<p style="margin:${PLC.tag ? 8 : 16}px 4px 0">${esc(PLC.desc)}</p>` : ''}
    ${PLC.town ? `<div class="sum"><div><span>Town</span><span>${esc(PLC.town)}</span></div><div><span>Street</span><span style="text-align:right">${esc(PLC.street)}</span></div>${PLC.landmark ? `<div><span>Landmark</span><span style="text-align:right">${esc(PLC.landmark)}</span></div>` : ''}</div>` : PLC.location ? `<div class="sum"><div><span>Location</span><span style="text-align:right">${esc(PLC.location)}</span></div></div>` : ''}
    ${vlinks.length ? `<div class="row" style="margin:14px 4px 0">${vlinks.filter(safeUrl).map((u, k) => `<a class="btn o sm" style="text-decoration:none;display:inline-block" href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer">\u25b6 Watch video ${k + 1}</a>`).join('')}</div>` : ''}
    ${famHtml()}

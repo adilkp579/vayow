@@ -580,8 +580,8 @@ body.hasbar .top .loc{opacity:calc(1 - var(--s,0) * 1.15);transform:translateY(c
 body.sbin .top .loc{pointer-events:none;visibility:hidden}
 body.hasbar .sbar{top:0;height:62px;padding:0;margin-bottom:6px;z-index:50;pointer-events:none}
 body.hasbar .sbar .wrap{overflow:visible}
-body.hasbar .sbar .sbw{padding-top:calc(6px + 8px * var(--s,0))}
-body.hasbar .sbar .hsr{height:calc(50px - 14px * var(--s,0));padding:0 5px 0 calc(16px - 4px * var(--s,0));pointer-events:auto;will-change:margin}
+body.hasbar .sbar .sbw{padding-top:var(--pt,6px)}
+body.hasbar .sbar .hsr{height:var(--hh,50px);padding:0 5px 0 calc(16px - 5px * var(--s,0));gap:calc(12px - 6px * var(--s,0));overflow:hidden;pointer-events:auto;will-change:margin}
 body.hasbar .sbar .hsr input{min-height:0;height:100%;font-size:calc(1rem - .1rem * var(--s,0));min-width:0}
 body.hasbar .sbar .hsr svg{width:calc(22px - 4px * var(--s,0));height:calc(22px - 4px * var(--s,0))}
 body.hasbar .sbar .hfl{width:calc(40px - 6px * var(--s,0));height:calc(40px - 6px * var(--s,0))}
@@ -1443,3 +1443,17 @@ dialog.glass .dh .ofbtn{color:#fff}
 /* Profile: % Offer button a little higher, with a gap before the cards */
 .muh{align-items:flex-end;margin-bottom:16px}
 .muh .ofhb{margin-top:-6px;margin-bottom:6px}
+
+/* docked search = the location button's twin: icon + short placeholder only */
+body.hasbar .sbar .hfl,body.hasbar .sbar .vr{opacity:calc(1 - var(--s,0) * 1.4);max-width:calc(40px * (1 - var(--s,0)));margin:0;overflow:hidden}
+body.sbin .sbar .hfl,body.sbin .sbar .vr{display:none}
+body.sbin .sbar .hsr{padding-right:8px}
+body.sbin .sbar .hsr input{font-size:.8rem;font-weight:700}
+
+/* ===== Short heading (tagline) + destination info row ===== */
+.tgl{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:clamp(1.5rem,5.4vw,2.1rem);line-height:1.15;margin:20px 0 6px;color:var(--green)}
+.phb{top:0;bottom:auto;padding:18px 20px 70px;background:linear-gradient(#0b1f19d9,transparent)}
+.pinfo{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;margin:14px 4px 0;padding:12px 10px;border-radius:18px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 #fff}
+.pinfo b{font-size:1.05rem;color:var(--green);letter-spacing:.01em}
+.pinfo span{font-size:.85rem;color:var(--muted);font-weight:600}
+.pinfo+.psoc{justify-content:center}

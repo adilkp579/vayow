@@ -318,7 +318,7 @@
    <div style="margin-top:12px">${fld('dmp', 'Google Maps link', d.maps_link || '', 'url', 'https://maps.app.goo.gl/...')}</div>
    <div style="margin-top:12px"><p class="sub" style="margin:0 0 4px"><b>Video links</b> · optional, up to 5. YouTube, Instagram (post/reel) or Facebook.</p><div id="dvw"></div><div class="err" id="e_dvd"></div><button type="button" class="btn o sm" id="dvadd">+ Add more link</button></div>
    <div style="margin-top:12px">${fld('dty', 'Type of location', d.type || '', 'text', 'e.g. Beach', 'list="dtl" maxlength="40"')}<datalist id="dtl">${types.map(t => `<option value="${esc(t)}">`).join('')}</datalist></div>
-   <label style="margin-top:12px">Description (optional)<textarea id="dde" rows="3" maxlength="600">${esc(d.description || '')}</textarea></label>
+   <label style="margin-top:12px">Short heading (optional)<input id="dtg" maxlength="80" value="${esc(d.tagline || '')}" placeholder="A short line that sums it up"></label><div class="err" id="e_dtg"></div><label style="margin-top:12px">Description (optional)<textarea id="dde" rows="3" maxlength="600">${esc(d.description || '')}</textarea></label>
    <div class="row"><button class="btn g" id="dgo">Save changes</button></div></form>`);
      const fillDistricts = sel => { const s = $('#dst').value; $('#dci').innerHTML = A.R.places.filter(p => p.state.trim() === s).sort((a, b) => a.city.localeCompare(b.city)).map(p => `<option value="${p.id}">${esc(p.city)}</option>`).join(''); if (sel) $('#dci').value = sel; };
      $('#dst').onchange = () => fillDistricts(''); fillDistricts(cur ? cur.id : '');
@@ -343,7 +343,7 @@
          for (let i = 0; i < 3; i++) { const x = ph[i]; if (!x) continue; urls.push(x.startsWith('data:') ? await CLOUD.uploadPhoto(x, 'destination', SB) : x); }
          const loc = [v('dsr'), v('dtw')].filter(Boolean).join(', ') + (v('dlm') ? ` (near ${v('dlm')})` : '');
          const row = { name: v('dnm'), place_id: pl.id, state: pl.state, city: pl.city, type: v('dty'), location: loc.length >= 3 ? loc : (d.location || pl.city), town: v('dtw') || null, street: v('dsr') || null, landmark: v('dlm') || null,
-           maps_link: v('dmp'), photo: urls[0], photos: urls, video_url: DV.get()[0] || null, video_links: DV.get(), description: v('dde') };
+           maps_link: v('dmp'), photo: urls[0], photos: urls, video_url: DV.get()[0] || null, video_links: DV.get(), description: v('dde'), tagline: v('dtg') || null };
          const { error } = await SB.from('destinations').update(row).eq('id', id);
          if (error) throw error;
          dlg.close(); await loadAll(); render(); toast('Destination updated');

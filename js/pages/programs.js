@@ -85,9 +85,9 @@
      $('#program').innerHTML = `<section style="padding-top:100px;padding-bottom:110px"><div class="wrap"><button class="btn o sm" style="margin-left:4px" onclick="goBack('${esc(PGP.from)}')">\u2190 Back</button>
    <div class="pgv" style="margin-top:14px"><h1 style="font-family:'Cormorant Garamond',serif;font-size:2rem;margin:0 4px 12px">${esc(p.name)}</h1><div class="phero" id="pgm" style='background-image:${PGG[0]}'></div>
    ${PGG.length > 1 ? `<div class="pts pgts">${PGG.map((x, i) => typeof x === 'string' ? `<button type="button" class="pt${i ? '' : ' on'}" aria-label="Photo ${i + 1}" onclick="pgSet(${i})" style='background-image:${x}'></button>` : `<button type="button" class="pt pv" aria-label="Play ${x.label} video" onclick="pgSet(${i})"><i>\u25b6</i><small>${x.label}</small></button>`).join('')}</div>` : ''}</div>
-   <div class="sum">${p.end && p.end > p.date ? `<div><span>Starts</span><span>${esc(dparse(p.date).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</span></div><div><span>Ends</span><span>${esc(dparse(p.end).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</span></div>` : `<div><span>Date</span><span>${esc(dparse(p.date).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</span></div>`}${p.time ? `<div><span>Time</span><span>${esc(tnice(p.time))}</span></div>` : ''}<div><span>Entry</span><span><span class="pbg ${p.free ? 'fr' : 'pd'} inl">${p.free ? 'Free' : esc(money(p.price)) + ' per person'}</span></span></div><div><span>Place</span><span style="text-align:right">${esc(p.city)}, ${esc(p.state)}</span></div><div><span>Address</span><span style="text-align:right">${esc(p.location)}</span></div></div>
+   ${p.tag ? `<h2 class="tgl" style="margin:16px 4px 0">${esc(p.tag)}</h2>` : ''}${p.desc ? `<p style="margin:${p.tag ? 8 : 16}px 4px 0">${esc(p.desc)}</p>` : ''}
+   <div class="sum">${p.end && p.end > p.date ? `<div><span>Starts</span><span>${esc(dparse(p.date).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</span></div><div><span>Ends</span><span>${esc(dparse(p.end).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</span></div>` : `<div><span>Date</span><span>${esc(dparse(p.date).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</span></div>`}${p.time ? `<div><span>Starting time</span><span>${esc(tnice(p.time))}</span></div>` : ''}<div><span>Entry</span><span><span class="pbg ${p.free ? 'fr' : 'pd'} inl">${p.free ? 'Free' : esc(money(p.price)) + ' per person'}</span></span></div><div><span>Place</span><span style="text-align:right">${esc(p.city)}, ${esc(p.state)}</span></div><div><span>Address</span><span style="text-align:right">${esc(p.location)}</span></div></div>
    ${progTkHtml(p)}
-   ${p.desc ? `<p style="margin-top:10px">${esc(p.desc)}</p>` : ''}
    <div class="row">${progBookBtn(p)}<a class="btn ${progBookBtn(p) ? 'o' : 'g'}" style="text-decoration:none;display:inline-block" href="${esc(safeUrl(p.link))}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>${vlinks.map((u, k) => `<a class="btn o" style="text-decoration:none;display:inline-block" href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer">\u25b6 Watch video ${k + 1}</a>`).join('')}</div></div></div></section>`;
      const m = $('#pgm'); let x0 = null;                       // swipe the main photo on touch screens
      m.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
@@ -184,7 +184,7 @@
    <div style="margin-top:12px">${fld('plm', 'Landmark (optional)', '', 'text', 'e.g. Near the lighthouse')}</div>
    <div style="margin-top:12px">${fld('pmp', 'Google Maps link', '', 'url', 'Paste the share link from Google Maps')}</div>
    <div style="margin-top:12px"><p class="sub" style="margin:0 0 4px"><b>Video links</b> \u00b7 optional. YouTube, Instagram (post/reel) or Facebook. They come after the photos and play on the program page.</p><div id="pvw"></div><div class="err" id="e_pvd"></div><button type="button" class="btn o sm" id="pvadd">+ Add more link</button></div>
-   <label style="margin-top:12px">Description (optional)<textarea id="pde" rows="3" maxlength="600" placeholder="What happens at this program?"></textarea></label>
+   <label style="margin-top:12px">Short heading (optional)<input id="ptg" maxlength="80" value="" placeholder="A short line that sums it up"></label><div class="err" id="e_ptg"></div><label style="margin-top:12px">Description (optional)<textarea id="pde" rows="3" maxlength="600" placeholder="What happens at this program?"></textarea></label>
    <div id="pacc" hidden class="pacc"></div><div class="err" id="e_pac"></div>
    <input id="php" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
    <div class="row"><button class="btn g" id="pgo">Submit program</button></div></form>`);
@@ -192,7 +192,7 @@
      let free = true;
      const goAuth = tab => {                                 // keep everything typed so far, go to sign up / login, come back here afterwards
        PRG_DRAFT = { free, ph: [...ph], videos: PV.get(), pst: $('#pst').value, v: {} };
-       ['psn', 'psp', 'pnm', 'pdd', 'ped', 'ptm', 'ppr', 'ppt', 'ptw', 'psr', 'plm', 'pmp', 'pde', 'pci'].forEach(k => { PRG_DRAFT.v[k] = $('#' + k).value; });
+       ['psn', 'psp', 'pnm', 'pdd', 'ped', 'ptm', 'ppr', 'ppt', 'ptw', 'psr', 'plm', 'pmp', 'ptg', 'pde', 'pci'].forEach(k => { PRG_DRAFT.v[k] = $('#' + k).value; });
        AUTHTAB = tab; dlg.close(); go('profile'); setTimeout(() => { const a = $('#authp'); if (a) a.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80);
      };
      const paAcc = () => {
@@ -214,7 +214,7 @@
      const PV = vlRows($('#pvw'), $('#pvadd'), $('#e_pvd'), draft ? draft.videos : []);
      if (draft) {                                            // back from sign up / login: put every answer back
        const V = draft.v;
-       ['psn', 'psp', 'pnm', 'pdd', 'ptm', 'ppr', 'ppt', 'ptw', 'psr', 'plm', 'pmp', 'pde'].forEach(k => { if (V[k] != null) $('#' + k).value = V[k]; });
+       ['psn', 'psp', 'pnm', 'pdd', 'ptm', 'ppr', 'ppt', 'ptw', 'psr', 'plm', 'pmp', 'ptg', 'pde'].forEach(k => { if (V[k] != null) $('#' + k).value = V[k]; });
        if (draft.pst) { $('#pst').value = draft.pst; $('#pst').onchange(); $('#pci').value = V.pci || ''; }
        $('#pdd').onchange(); if (V.ped) $('#ped').value = V.ped;
        if (!draft.free) setPay(false, false);
@@ -247,7 +247,7 @@
        const b = $('#pgo'); busyBtn(b, true, 'Sending…', 'Submit program');
        try {
          await API.submitProgram({ owner: (!free && S.session && S.account) ? S.account.id : null, sname: v('psn'), sphone: v('psp').replace(/[\s+\-()]/g, ''), name: v('pnm'), place_id: pl.id, state: pl.state, city: pl.city, town: v('ptw'), street: v('psr'), landmark: v('plm'),
-           location: `${v('psr')}, ${v('ptw')}` + (v('plm') ? ` (near ${v('plm')})` : ''), maps_link: v('pmp'), date: v('pdd'), end: v('ped') && v('ped') !== v('pdd') ? v('ped') : '', time: v('ptm'), free, price, tickets: free ? null : tix, description: v('pde'), videos: PV.get(), photos: ph.filter(Boolean) });
+           location: `${v('psr')}, ${v('ptw')}` + (v('plm') ? ` (near ${v('plm')})` : ''), maps_link: v('pmp'), tagline: v('ptg'), date: v('pdd'), end: v('ped') && v('ped') !== v('pdd') ? v('ped') : '', time: v('ptm'), free, price, tickets: free ? null : tix, description: v('pde'), videos: PV.get(), photos: ph.filter(Boolean) });
          if (!free && S.account) await loadMyProgs().catch(() => {});
          await btnDone(b, 'Submitted');
          progThanks(!free);

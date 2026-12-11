@@ -130,7 +130,7 @@
    <div style="margin-top:12px"><p class="sub" style="margin:0 0 4px"><b>Video links</b> \u00b7 optional. YouTube, Instagram (post/reel) or Facebook. They come after the photos and play on the destination page.</p><div id="dvw"></div><div class="err" id="e_dvd"></div><button type="button" class="btn o sm" id="dvadd">+ Add more link</button></div>
    <div style="margin-top:12px"><label>Type of location<select id="dty"><option value="">Select type</option>${destTypes().map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}<option value="${NEWTYPE}">+ Create new type…</option></select></label><div class="err" id="e_dty"></div>
    <div id="dtnw" hidden style="margin-top:8px"><label>New type name<input id="dtn" maxlength="40" placeholder="e.g. Tea estate, Houseboat point" autocomplete="off"></label><div class="err" id="e_dtn"></div></div></div>
-   <label style="margin-top:12px">Description (optional)<textarea id="dde" rows="3" maxlength="600" placeholder="Why is it special?"></textarea></label>
+   <label style="margin-top:12px">Short heading (optional)<input id="dtg" maxlength="80" value="" placeholder="A short line that sums it up"></label><div class="err" id="e_dtg"></div><label style="margin-top:12px">Description (optional)<textarea id="dde" rows="3" maxlength="600" placeholder="Why is it special?"></textarea></label>
    <input id="dhp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
    <div class="row"><button class="btn g" id="dgo">Submit destination</button></div></form>`);
    
@@ -168,7 +168,7 @@
        try {
          const loc = `${v('dsr')}, ${v('dtw')}` + (v('dlm') ? ` (near ${v('dlm')})` : '');
          await API.submitDestination({ name: v('dnm'), place_id: pl.id, state: pl.state, city: pl.city, type: tname, location: loc, town: v('dtw'), street: v('dsr'), landmark: v('dlm'),
-           maps_link: v('dmp'), video_url: DV.get()[0] || '', videos: DV.get(), description: v('dde'), photos: ph.filter(Boolean) });
+           maps_link: v('dmp'), video_url: DV.get()[0] || '', videos: DV.get(), description: v('dde'), tagline: v('dtg'), photos: ph.filter(Boolean) });
          await btnDone(b, 'Submitted');
          destThanks();
        } catch (err) { btnFail(b, 'Submit destination'); toast(err.message || 'Could not send. Please try again.'); }

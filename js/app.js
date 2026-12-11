@@ -20,7 +20,9 @@ let sn=bar.previousElementSibling;if(!sn||!sn.classList.contains('sbs')){sn=docu
 const y=sn.getBoundingClientRect().top,need=y+scrollY-64,s=need<=1?1:cl(scrollY/need),pb=cl(1-y/64);
 b.style.setProperty('--s',s.toFixed(3));b.style.setProperty('--b',pb.toFixed(3));b.classList.toggle('sbin',s>.6);
 const hs=bar.querySelector('.hsr'),wr=bar.querySelector('.wrap');if(!hs||!wr)return;
-const cs=getComputedStyle(wr),r=wr.getBoundingClientRect(),nl=r.left+parseFloat(cs.paddingLeft),nr=r.right-parseFloat(cs.paddingRight),br=document.querySelector('.top .brand').getBoundingClientRect(),sv=document.querySelector('.top .sv'),
-tl=br.right+12,tr=(sv?sv.getBoundingClientRect().left:innerWidth-22)-10;
+const cs=getComputedStyle(wr),r=wr.getBoundingClientRect(),nl=r.left+parseFloat(cs.paddingLeft),nr=r.right-parseFloat(cs.paddingRight),lc=document.querySelector('.top .loc');if(!lc)return;
+/* docked: exactly the location button's size and place (its rect is read back without the fade/scale it gets while this bar rises) */
+const lr=lc.getBoundingClientRect(),sc=1-.06*s,lw=lr.width/sc,lh=lr.height/sc,cx=lr.left+lr.width/2,cy=lr.top+lr.height/2+6*s,tl=cx-lw/2,tr=cx+lw/2,tt=cy-lh/2,nh=50;
+bar.style.setProperty('--pt',(6+s*(tt-6)).toFixed(1)+'px');bar.style.setProperty('--hh',(nh+s*(lh-nh)).toFixed(1)+'px');
 hs.style.marginLeft=(s*(tl-nl)).toFixed(1)+'px';hs.style.marginRight=(s*(nr-tr)).toFixed(1)+'px'};
 const req=()=>{if(!t)t=requestAnimationFrame(sbUpd)};addEventListener('scroll',req,{passive:true});addEventListener('resize',req);sbUpd()})();

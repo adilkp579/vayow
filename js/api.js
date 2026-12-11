@@ -9,7 +9,7 @@
      const off = Number.isInteger(r.offer_pct) && r.offer_pct >= 1 && r.offer_pct <= 99 ? r.offer_pct : 0, eff = n => off ? Math.max(1, Math.round(n * (100 - off) / 100)) : n;   // owner offer, same maths as worker/src/lib/pricing.js
      const b = {
        id: r.id, name: r.name, city: p.city || '', state: p.state || '', country: p.country || 'India', place_id: r.place_id,
-       price: eff(+r.price), price0: +r.price, off, types: (r.types || []).map(t => off && t && Number.isFinite(+t.price) ? { ...t, was: +t.price, price: eff(+t.price) } : t), desc: r.description || '', owner: r.owner_id,
+       price: eff(+r.price), price0: +r.price, off, types: (r.types || []).map(t => off && t && Number.isFinite(+t.price) ? { ...t, was: +t.price, price: eff(+t.price) } : t), desc: r.description || '', tag: r.tagline || '', owner: r.owner_id,
        status: titleCase(r.status), note: r.review_note || '', created: Date.parse(r.created_at),
        town: r.town || '', street: r.street || '', landmark: r.landmark || '', link: r.maps_link || '',
        videos: r.video_links || [], daily: r.daily_limit || null, photos: r.photos || [], feat: !!r.home_featured, best: !!r.home_best, rating: +r.rating || 4.5, pop: Math.round((+r.rating || 4.5) * 20),
@@ -34,13 +34,13 @@
    function mapDest(r) {
      const ph = r.photos && r.photos.length ? r.photos : [r.photo];
      return { id: r.id, name: r.name || r.city, place_id: r.place_id, town: r.town || '', street: r.street || '', landmark: r.landmark || '', state: r.state, city: r.city, type: r.type, location: r.location, link: r.maps_link,
-       photos: ph, video: r.video_url || '', videos: (r.video_links && r.video_links.length) ? r.video_links : (r.video_url ? [r.video_url] : []), desc: r.description || '', nearby: r.nearby || [], created: Date.parse(r.created_at) };
+       photos: ph, video: r.video_url || '', videos: (r.video_links && r.video_links.length) ? r.video_links : (r.video_url ? [r.video_url] : []), desc: r.description || '', tag: r.tagline || '', nearby: r.nearby || [], created: Date.parse(r.created_at) };
    }
    
    function mapProgram(r) {
      const ph = r.photos && r.photos.length ? r.photos : [r.photo];
      return { id: r.id, name: r.name, place_id: r.place_id, state: r.state, city: r.city, town: r.town || '', street: r.street || '', landmark: r.landmark || '', location: r.location, link: r.maps_link,
-       photos: ph, date: r.program_date, end: r.end_date || r.program_date, time: r.start_time || '', free: !!r.is_free, price: r.price == null ? 0 : +r.price, desc: r.description || '', videos: r.video_links || [], created: Date.parse(r.created_at),
+       photos: ph, date: r.program_date, end: r.end_date || r.program_date, time: r.start_time || '', free: !!r.is_free, price: r.price == null ? 0 : +r.price, desc: r.description || '', tag: r.tagline || '', videos: r.video_links || [], created: Date.parse(r.created_at),
        tTotal: r.tickets_total == null ? null : +r.tickets_total, tSold: +r.tickets_sold || 0, owner: r.owner_id || '', status: r.status || '' };
    }
    
@@ -92,7 +92,7 @@
        const id = crypto.randomUUID(), urls = [];
        urls.push(...await Promise.all(p.photos.map(x => CLOUD.uploadPhoto(x, 'destination'))));   // R2, via the Worker; all photos at the same time, order kept
        const { error } = await SB.from('destinations').insert({ id, name: p.name, place_id: p.place_id, state: p.state, city: p.city, type: p.type, location: p.location,
-         town: p.town, street: p.street, landmark: p.landmark || null, maps_link: p.maps_link, description: p.description, photo: urls[0], photos: urls, video_url: p.video_url || null, video_links: p.videos || [] });
+         town: p.town, street: p.street, landmark: p.landmark || null, maps_link: p.maps_link, description: p.description, tagline: p.tagline || null, photo: urls[0], photos: urls, video_url: p.video_url || null, video_links: p.videos || [] });
        if (error) throw error;
      },
    
@@ -102,7 +102,7 @@
        const id = crypto.randomUUID(), urls = [];
        urls.push(...await Promise.all(p.photos.map(x => CLOUD.uploadPhoto(x, 'destination'))));   // same anonymous R2 scope as destination photos
        const { error } = await SB.from('programs').insert({ id, name: p.name, place_id: p.place_id, state: p.state, city: p.city, town: p.town, street: p.street, landmark: p.landmark || null,
-         location: p.location, maps_link: p.maps_link, photo: urls[0], photos: urls, program_date: p.date, end_date: p.end && p.end !== p.date ? p.end : null, start_time: p.time || null, is_free: p.free, price: p.free ? null : p.price, tickets_total: p.free ? null : (p.tickets || null), description: p.description, video_links: p.videos || [] });
+         location: p.location, maps_link: p.maps_link, tagline: p.tagline || null, photo: urls[0], photos: urls, program_date: p.date, end_date: p.end && p.end !== p.date ? p.end : null, start_time: p.time || null, is_free: p.free, price: p.free ? null : p.price, tickets_total: p.free ? null : (p.tickets || null), description: p.description, video_links: p.videos || [] });
        if (error) throw error;
        const c = await SB.from('program_submitters').insert({ program_id: id, name: p.sname, phone: p.sphone, owner_id: p.owner || null });
        if (c.error) throw c.error;
@@ -150,7 +150,7 @@
        let removed = [];
        if (p.id) { const old = await SB.from('listings').select('photos').eq('id', id).maybeSingle(); removed = ((old.data && old.data.photos) || []).filter(x => !photos.includes(x)); }
        const row = { owner_id: u.id, kind: p.kind, name: p.name, place_id: p.place_id, category: p.category, price: p.price,
-         description: p.description, types: p.types, amenities: p.amenities, rooms: p.rooms, capacity: p.capacity,
+         description: p.description, tagline: p.tagline || null, types: p.types, amenities: p.amenities, rooms: p.rooms, capacity: p.capacity,
          duration: p.duration, daily_limit: p.daily_limit || null, town: p.town, street: p.street, landmark: p.landmark || null, maps_link: p.maps_link, video_links: p.videos || [], photos };
        const { error } = await (p.id ? SB.from('listings').update(row).eq('id', id) : SB.from('listings').insert({ id, ...row }));
        if (error) throw error;
