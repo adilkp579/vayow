@@ -61,28 +61,34 @@
      if (typeof it === 'string') { m.classList.remove('vid'); m.removeAttribute('data-k'); m.style.backgroundImage = it; }
      else { m.classList.add('vid'); m.dataset.k = it.kind; m.style.backgroundImage = 'none'; m.insertAdjacentHTML('afterbegin', vFrame(it)); }
    }
-   dlg.addEventListener('close', () => { const f = $('#pgm iframe'); if (f) f.remove(); });   // stop a playing video when the page is closed
    function progTkHtml(p) {
      if (p.free || p.tTotal == null) return '';
      const sold = progSold(p), left = progLeft(p), pct = Math.min(100, Math.round(p.tSold / p.tTotal * 100));
      return `<div class="pgtk${sold ? ' sold' : ''}"><div class="tkr"><span>Tickets</span><b>${left} left <small style="font-weight:600;color:var(--muted)">of ${p.tTotal}</small></b></div><div class="tkb"><i style="width:${pct}%"></i></div>${sold ? '<p class="tkm">Tickets are sold. Booking is closed for this program.</p>' : ''}</div>`;
    }
    const progBookBtn = p => (p.free || progSold(p) || (p.status && p.status !== 'published') ? '' : `<button type="button" class="btn g" onclick="progBook('${p.id}')">Book tickets</button>`);
-   let PGOPEN = '';
-   dlg.addEventListener('close', () => { PGOPEN = ''; });
+   /* program page (a full page like a stay's, opened from a program card) */
+   let PGP = { id: '', from: 'home' };
    function progOpen(id) {
      const p = S.progs.find(x => x.id === id) || S.myProgs.find(x => x.id === id); if (!p) return;
      recAdd('p', id);
-     PGOPEN = id; const was = progSold(p);
-     loadPrograms().then(() => { const q = S.progs.find(x => x.id === id); if (q && PGOPEN === id && dlg.open && progSold(q) !== was) progOpen(id); }).catch(() => {});   // pick up tickets sold meanwhile
+     const c = $('.page.on'), cid = c ? c.id : 'home';
+     PGP = { id, from: cid === 'program' ? PGP.from : cid };
+     go('program');
+   }
+   function rProgram() {
+     const p = S.progs.find(x => x.id === PGP.id) || S.myProgs.find(x => x.id === PGP.id); if (!p) return go('home');
+     const id = p.id, was = progSold(p);
+     loadPrograms().then(() => { const q = S.progs.find(x => x.id === id); if (q && PGP.id === id && $('#program').classList.contains('on') && progSold(q) !== was) rProgram(); }).catch(() => {});   // pick up tickets sold meanwhile
      const vemb = (p.videos || []).map(videoEmbed), vlinks = (p.videos || []).filter((u, k) => !vemb[k] && safeUrl(u));
      PGG = [...p.photos.map(bgUrl), ...vemb.filter(Boolean)]; PGI = 0;
-     modal(esc(p.name), `<div class="pgv"><div class="phero" id="pgm" style='background-image:${PGG[0]}'></div>
+     $('#program').innerHTML = `<section style="padding-top:100px;padding-bottom:110px"><div class="wrap"><button class="btn o sm" style="margin-left:4px" onclick="goBack('${esc(PGP.from)}')">\u2190 Back</button>
+   <div class="pgv" style="margin-top:14px"><h1 style="font-family:'Cormorant Garamond',serif;font-size:2rem;margin:0 4px 12px">${esc(p.name)}</h1><div class="phero" id="pgm" style='background-image:${PGG[0]}'></div>
    ${PGG.length > 1 ? `<div class="pts pgts">${PGG.map((x, i) => typeof x === 'string' ? `<button type="button" class="pt${i ? '' : ' on'}" aria-label="Photo ${i + 1}" onclick="pgSet(${i})" style='background-image:${x}'></button>` : `<button type="button" class="pt pv" aria-label="Play ${x.label} video" onclick="pgSet(${i})"><i>\u25b6</i><small>${x.label}</small></button>`).join('')}</div>` : ''}</div>
    <div class="sum">${p.end && p.end > p.date ? `<div><span>Starts</span><span>${esc(dparse(p.date).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</span></div><div><span>Ends</span><span>${esc(dparse(p.end).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</span></div>` : `<div><span>Date</span><span>${esc(dparse(p.date).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</span></div>`}${p.time ? `<div><span>Time</span><span>${esc(tnice(p.time))}</span></div>` : ''}<div><span>Entry</span><span><span class="pbg ${p.free ? 'fr' : 'pd'} inl">${p.free ? 'Free' : esc(money(p.price)) + ' per person'}</span></span></div><div><span>Place</span><span style="text-align:right">${esc(p.city)}, ${esc(p.state)}</span></div><div><span>Address</span><span style="text-align:right">${esc(p.location)}</span></div></div>
    ${progTkHtml(p)}
    ${p.desc ? `<p style="margin-top:10px">${esc(p.desc)}</p>` : ''}
-   <div class="row">${progBookBtn(p)}<a class="btn ${progBookBtn(p) ? 'o' : 'g'}" style="text-decoration:none;display:inline-block" href="${esc(safeUrl(p.link))}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>${vlinks.map((u, k) => `<a class="btn o" style="text-decoration:none;display:inline-block" href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer">\u25b6 Watch video ${k + 1}</a>`).join('')}</div>`);
+   <div class="row">${progBookBtn(p)}<a class="btn ${progBookBtn(p) ? 'o' : 'g'}" style="text-decoration:none;display:inline-block" href="${esc(safeUrl(p.link))}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>${vlinks.map((u, k) => `<a class="btn o" style="text-decoration:none;display:inline-block" href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer">\u25b6 Watch video ${k + 1}</a>`).join('')}</div></div></div></section>`;
      const m = $('#pgm'); let x0 = null;                       // swipe the main photo on touch screens
      m.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
      m.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40 && PGG.length > 1) pgSet((PGI + (dx < 0 ? 1 : PGG.length - 1)) % PGG.length); }, { passive: true });
@@ -91,7 +97,7 @@
    /* ---- book tickets (paid programs). The database checks the stock and locks it, so the last ticket cannot be sold twice. ---- */
    function progBook(id) {
      const p = S.progs.find(x => x.id === id); if (!p) return;
-     if (progSold(p)) { toast('Tickets are sold'); return progOpen(id); }
+     if (progSold(p)) { toast('Tickets are sold'); return rProgram(); }
      const left = progLeft(p), max = Math.min(10, left == null ? 10 : left), pr = S.profile || {}; let q = 1;
      modal('Book tickets', `<form id=\"tbf\" novalidate>
    <p class=\"sub\" style=\"margin:0 0 10px\"><b>${esc(p.name)}</b> · ${esc(dnice(p.date))}${p.time ? ' · ' + esc(tnice(p.time)) : ''}</p>
@@ -119,7 +125,7 @@
        } catch (err) {
          busyBtn(b, false, '', 'Confirm booking');
          const m = String(err.message || '');
-         if (/SOLD_OUT/.test(m)) { p.tSold = p.tTotal == null ? p.tSold : p.tTotal; progPaint(); toast('Tickets are sold'); return progOpen(id); }
+         if (/SOLD_OUT/.test(m)) { p.tSold = p.tTotal == null ? p.tSold : p.tTotal; progPaint(); toast('Tickets are sold'); dlg.close(); return rProgram(); }
          const mm = m.match(/ONLY_LEFT:(\d+)/);
          if (mm) { p.tSold = p.tTotal - (+mm[1]); progPaint(); return progBook(id), toast('Only ' + mm[1] + ' ticket' + (+mm[1] === 1 ? '' : 's') + ' left'); }
          $('#e_tbq').textContent = /function|schema|relation|column/i.test(m) ? 'Run the latest supabase/schema.sql first' : (m || 'Could not book. Please try again.');
@@ -179,7 +185,7 @@
    <div style="margin-top:12px">${fld('pmp', 'Google Maps link', '', 'url', 'Paste the share link from Google Maps')}</div>
    <div style="margin-top:12px"><p class="sub" style="margin:0 0 4px"><b>Video links</b> \u00b7 optional. YouTube, Instagram (post/reel) or Facebook. They come after the photos and play on the program page.</p><div id="pvw"></div><div class="err" id="e_pvd"></div><button type="button" class="btn o sm" id="pvadd">+ Add more link</button></div>
    <label style="margin-top:12px">Description (optional)<textarea id="pde" rows="3" maxlength="600" placeholder="What happens at this program?"></textarea></label>
-   <div id="pacc" hidden class="pacc"></div>
+   <div id="pacc" hidden class="pacc"></div><div class="err" id="e_pac"></div>
    <input id="php" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
    <div class="row"><button class="btn g" id="pgo">Submit program</button></div></form>`);
    
@@ -235,7 +241,7 @@
        if (!MAPS_OK.test(v('pmp'))) E.pmp = 'Paste a Google Maps link (google.com/maps or maps.app.goo.gl)';
        if (PV.get().some(x => !videoEmbed(x))) E.pvd = 'Use a full YouTube, Instagram (post/reel) or Facebook video link';
        if (!free && !(S.session && S.account)) E.pac = 'Create a new account or log in first, using the button above.';
-       if (Object.keys(E).length) { for (const k in E) $('#e_' + k).textContent = E[k]; return; }
+       if (Object.keys(E).length) return formFail(E, $('#pgo'));
        if ($('#php').value) return progThanks(false);                       // honeypot
        if (!API.ready()) return toast('Supabase is not configured (js/config.js)');
        const b = $('#pgo'); busyBtn(b, true, 'Sending…', 'Submit program');

@@ -6,13 +6,13 @@ function confirmBox(msg,yes,label='Confirm'){modal('Please confirm',`<p>${msg}</
 dlg.addEventListener('click',e=>{if(e.target===dlg&&!dlg.classList.contains('lpgate'))dlg.close()});
 /* ===== Navigation ===== */
 function badge(){const lc=$('#lc');if(lc){lc.textContent=locLabel();lc.classList.toggle('skb',lc.textContent==='Detecting\u2026');const lb=lc.parentElement;lb&&lb.classList.toggle('live',S.locMode!=='manual'&&((!!LIVE&&!!curLoc())||!!DET))}const sb=$('#sb');if(sb)sb.textContent=S.favs.length||'';const n=S.bookings.filter(b=>bTab(b)==='Upcoming').length+S.tickets.filter(t=>bTab(t)==='Upcoming').length+(S.session&&S.account?ownItems().filter(x=>x.b.status==='Pending').length:0);$('#bd').textContent=n||''}
-const navOf=p=>p==='detail'||p==='checkout'?navOf(D.from):p==='place'||p==='alldest'||p==='allprog'||p==='allres'||p==='host'?'home':p==='dates'?'profile':p;
+const navOf=p=>p==='program'?navOf(PGP.from):p==='detail'||p==='checkout'?navOf(D.from):p==='place'||p==='alldest'||p==='allprog'||p==='allres'||p==='host'?'home':p==='dates'?'profile':p;
 /* ===== Navigation with memory: Back (browser/phone back or the in-page back buttons) returns to the previous page AND the spot you were at ===== */
 const NAVS=new Map();let NAVI=-1,NAVN=-1;
 try{history.scrollRestoration='manual'}catch(e){}
-const navKey=p=>p==='dates'?DT.id:p==='detail'?D.kind+D.id:p==='place'?PLC.placeId+'|'+PLC.title+'|'+(PLC.state||''):p==='alldest'?'va'+VA.placeId:p==='allprog'?'pa':p==='allres'?'ar':p==='host'?'h'+HC.rid:'';
-const navCtx=()=>({D:{...D},PLC:{...PLC},CK,HST,Q:{...Q},HQ:{...HQ,am:[...HQ.am]},AC:{...AC},BT,BV,BBT,DT:{...DT},VA:{...VA},PA:{...PA},HC:{...HC}});
-const navSet=c=>{D={...c.D};PLC={...c.PLC};CK=c.CK;HST=c.HST;Q={...c.Q};HQ={...c.HQ,am:[...c.HQ.am]};AC={...c.AC};BT=c.BT;BV=c.BV;BBT=c.BBT;DT={...c.DT};VA={...(c.VA||{placeId:''})};PA={...(c.PA||{pay:'all'})};HC={...(c.HC||{owner:'',rid:''})}};
+const navKey=p=>p==='dates'?DT.id:p==='detail'?D.kind+D.id:p==='program'?'g'+PGP.id:p==='place'?PLC.placeId+'|'+PLC.title+'|'+(PLC.state||''):p==='alldest'?'va'+VA.placeId:p==='allprog'?'pa':p==='allres'?'ar':p==='host'?'h'+HC.rid:'';
+const navCtx=()=>({D:{...D},PLC:{...PLC},CK,HST,Q:{...Q},HQ:{...HQ,am:[...HQ.am]},AC:{...AC},BT,BV,BBT,DT:{...DT},VA:{...VA},PA:{...PA},HC:{...HC},PGP:{...PGP}});
+const navSet=c=>{D={...c.D};PLC={...c.PLC};CK=c.CK;HST=c.HST;Q={...c.Q};HQ={...c.HQ,am:[...c.HQ.am]};AC={...c.AC};BT=c.BT;BV=c.BV;BBT=c.BBT;DT={...c.DT};VA={...(c.VA||{placeId:''})};PA={...(c.PA||{pay:'all'})};HC={...(c.HC||{owner:'',rid:''})};PGP={...(c.PGP||{id:'',from:'home'})}};
 function go(p,pe){
 const cur=NAVS.get(NAVI);
 if(pe){navSet(pe.ctx);NAVI=pe.i}
@@ -21,7 +21,7 @@ if(cur){cur.y=scrollY;cur.h=[...document.querySelectorAll('#'+cur.p+' .hs')].map
 const k=navKey(p);
 if(cur&&cur.p===p&&cur.k===k){cur.ctx=navCtx();try{history.replaceState({i:cur.i},'','#'+p)}catch(e){}}
 else{const e={i:++NAVN,p,k,y:0,ctx:navCtx()};NAVS.set(e.i,e);try{(cur?history.pushState:history.replaceState).call(history,{i:e.i},'','#'+p)}catch(x){}NAVI=e.i}}
-badge();document.body.classList.toggle('onhero',false);document.body.classList.toggle('hasbar',['home','resorts','activities'].includes(p));document.body.classList.toggle('onprof',p==='profile');$$('.page').forEach(x=>x.classList.toggle('on',x.id===p));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===navOf(p)));({home:rHome,resorts:rResorts,activities:rActs,detail:rDetail,place:rPlace,host:rHost,alldest:rAllDest,allprog:rAllProg,allres:rAllRes,dates:rDates,checkout:rCheckout,bookings:rBookings,profile:rProfile,about:rAbout,terms:rTerms,privacy:rPrivacy})[p]();
+badge();document.body.classList.toggle('onhero',false);document.body.classList.toggle('hasbar',['home','resorts','activities'].includes(p));document.body.classList.toggle('onprof',p==='profile');$$('.page').forEach(x=>x.classList.toggle('on',x.id===p));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===navOf(p)));({home:rHome,resorts:rResorts,activities:rActs,detail:rDetail,place:rPlace,program:rProgram,host:rHost,alldest:rAllDest,allprog:rAllProg,allres:rAllRes,dates:rDates,checkout:rCheckout,bookings:rBookings,profile:rProfile,about:rAbout,terms:rTerms,privacy:rPrivacy})[p]();
 if(pe){const y=pe.y||0,h=pe.h||[],to=()=>{$$('#'+p+' .hs').forEach((e,i)=>{if(h[i]!=null)e.scrollLeft=h[i]});if(Math.abs(scrollY-y)>2)scrollTo({top:y,behavior:'instant'})};to();requestAnimationFrame(to);let st=0;const stop=()=>{st=1};addEventListener('touchstart',stop,{once:true,passive:true});addEventListener('wheel',stop,{once:true,passive:true});[80,250,600,1200].forEach(t=>setTimeout(()=>{if(NAVI===pe.i&&!st)to()},t))}else scrollTo({top:0,behavior:'instant'});if(window.sbUpd)sbUpd()}
 function goBack(fb){const c=NAVS.get(NAVI);if(c&&c.i>0&&history.length>1)history.back();else go(fb||'home')}
 addEventListener('popstate',e=>{let en=e.state&&NAVS.get(e.state.i);

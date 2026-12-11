@@ -95,4 +95,6 @@ if(!ok($('#'+p+'p').value))E[p+'p']='Enter your contact number';if(!ok($('#'+p+'
 const btnBusy=(b,txt)=>{if(b.dataset.idle===undefined)b.dataset.idle=b.innerHTML;b.disabled=true;b.classList.remove('bf','bd');b.classList.add('ld','bp');b.innerHTML=`<i class="aus"></i><span>${txt}</span>`};
 const btnReset=(b,idle)=>{b.disabled=false;b.classList.remove('ld','bp','bd');b.innerHTML=idle!==undefined&&idle!==''?idle:(b.dataset.idle||'')};
 const btnFail=(b,idle)=>{btnReset(b,idle);b.classList.add('bf');setTimeout(()=>b.classList.remove('bf'),500)};
+/* validation failed: show each message, shake the button, scroll the first problem into view (so a top-of-form error is never missed) */
+const formFail=(E,btn)=>{let first=null;for(const k in E){const e=document.getElementById('e_'+k);if(e){e.textContent=E[k];if(!first)first=e}}if(btn){btn.classList.remove('bf');void btn.offsetWidth;btn.classList.add('bf');setTimeout(()=>btn.classList.remove('bf'),500)}if(first){try{first.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}}const m=first&&first.textContent;if(m&&typeof toast==='function')toast(m)};
 const btnDone=(b,txt)=>{b.classList.remove('ld','bp');b.classList.add('bd');b.innerHTML=`<svg class="bck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>${txt||'Done'}</span>`;return new Promise(r=>setTimeout(r,800))};

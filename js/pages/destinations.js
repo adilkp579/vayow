@@ -161,7 +161,7 @@
        const isNew = v('dty') === NEWTYPE, tname = isNew ? v('dtn').replace(/\s+/g, ' ') : v('dty');
        if (!v('dty')) E.dty = 'Choose a type';
        else if (isNew && (tname.length < 2 || tname.length > 40)) E.dtn = 'Type name must be 2 to 40 characters';
-       if (Object.keys(E).length) { for (const k in E) $('#e_' + k).textContent = E[k]; return; }
+       if (Object.keys(E).length) return formFail(E, $('#dgo'));
        if ($('#dhp').value) return destThanks();                      // honeypot: bots fill hidden fields
        if (!API.ready()) return toast('Supabase is not configured (js/config.js)');
        const b = $('#dgo'); btnBusy(b, 'Sending…');
