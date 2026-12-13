@@ -12,20 +12,20 @@ async function loadOptions() {
 }
 async function loadPricing() { S.pricing = await API.pricing(); }
 async function loadHero() { S.hero = (await API.heroCards()).filter(h => !h.place_id || inCountryPlace(h.place_id)); }   // no district = shown to every country
-async function loadDestinations() { S.dests = (await API.destinations()).filter(inCountryRow); S.dsoc = { ...(S.dsoc || {}), ...(await API.destStats()) }; }
+async function loadDestinations() { S.dests = (await API.destinations()).filter(inCountryRow); const st = await API.destStats(); S.dsoc = { ...(S.dsoc || {}), ...st}; }
 async function loadPrograms() { S.progs = (await API.programs()).filter(inCountryRow); }
 /* the signed-in owner's paid programs (ticket cards in Profile). Needs the latest supabase/schema.sql. */
 async function loadMyProgs() { S.myProgs = S.account ? await API.myPrograms(S.account.id) : []; }
 
 async function loadListings() {
-  const pub = await API.published(), mine = S.account ? await API.mine(S.account.id) : [], m = new Map();
+  const [pub, mine, lst, hosts] = await Promise.all([API.published(), S.account ? API.mine(S.account.id) : [], API.listingStats().catch(() => null), API.hosts().catch(() => [])]), m = new Map();   // all four requests at the same time
   [...pub, ...mine].forEach(r => m.set(r.id, r));
   const L = [...m.values()].filter(x => inCountryPlace(x.place_id) || (S.account && x.owner === S.account.id));   // an owner always sees their own listings
   S.props = L.filter(x => x.type);          // stays
   S.prods = L.filter(x => x.cat);           // activities
   L.forEach(x => { if (x.photos && x.photos.length) IMGS[x.id] = x.photos; });
-  try { S.dsoc = { ...(S.dsoc || {}), ...(await API.listingStats()) }; } catch (e) {}
-  try { S.hosts = await API.hosts(); } catch (e) { S.hosts = []; }
+  if (lst) S.dsoc = { ...(S.dsoc || {}), ...lst };
+  S.hosts = hosts || [];
 }
 
 async function loadOwnerBookings() { S.inbox = S.session ? await API.ownerBookings() : []; }
@@ -84,17 +84,20 @@ async function boot() {
   try {
     const det = ipCountry();                       // the visitor's country, found automatically
     await loadPlaces();                            // all places first, to know which countries the admin added
-    const ipc = await det; IPC = ipc; const dc = GPSC || ipc; CTRY = pickCountry(dc); CTRYDET = dc ? dc.name : '';
+    const ipc = await det; IPC = ipc; const dc = GPSC || ipc; CTRY = (window.SEO && SEO.country && RAWP.some(p => countryOf(p) === SEO.country)) ? SEO.country : pickCountry(dc); CTRYDET = dc ? dc.name : '';
     if (CTRY) S.places = RAWP.filter(p => countryOf(p) === CTRY);
     if (dc && CTRY && !S.ctryPick && !sameCountry(CTRY, dc)) setTimeout(() => toast('Not available in ' + dc.name + ' yet. Showing ' + CTRY + '.'), 2500);
-    await loadOptions().catch(() => {});   // table exists only after supabase/schema.sql
-    await loadPricing().catch(() => {});   // tax / service fee / advance % set by the admin (built-in defaults until then)
-    await loadHero().catch(() => { S.hero = []; });   // table exists only after supabase/schema.sql
-    await loadStates().catch(() => { S.states = []; });
-    await loadFamous().catch(() => { S.famous = []; });
-    await loadDestinations().catch(() => {});   // table exists only after supabase/schema.sql
-    await loadPrograms().catch(() => {});   // table exists only after supabase/schema.sql
-    await afterAuth().catch(() => {});
-    await loadListings();
+    /* everything below is independent, so it loads at the same time (it used to be one request after another) */
+    const hasTok = (() => { try { return Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k)); } catch (e) { return true; } })();   // no saved login = a guest: skip the sign-in check
+    await Promise.all([
+      loadOptions().catch(() => {}),   // tables exist only after supabase/schema.sql
+      loadPricing().catch(() => {}),   // tax / service fee / advance % set by the admin (built-in defaults until then)
+      loadHero().catch(() => { S.hero = []; }),
+      loadStates().catch(() => { S.states = []; }),
+      loadFamous().catch(() => { S.famous = []; }),
+      loadDestinations().catch(() => {}),
+      loadPrograms().catch(() => {}),
+      hasTok ? afterAuth().catch(() => {}).then(() => { if (!S.session) return loadListings(); }) : loadListings()   // afterAuth already loads the listings of a signed-in owner
+    ]);
   } catch (e) { toast('Could not load data. Check your connection.'); }
 }

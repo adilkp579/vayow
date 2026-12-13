@@ -101,3 +101,11 @@ const btnDone=(b,txt)=>{b.classList.remove('ld','bp');b.classList.add('bd');b.in
 
 /* one-line heading shown big above a description (stays, activities, destinations, programs) */
 const tagH=t=>t?`<h2 class="tgl">${esc(t)}</h2>`:'';
+
+/* ---- SEO: every destination / district / stay / activity / program has its own address (/destination/<name>-<id8>) and its own title + description ---- */
+const seoSlug=(name,id)=>((name||'').toString().toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'item')+'-'+String(id||'').slice(0,8);
+const SEO0={t:document.title,d:(document.querySelector('meta[name="description"]')||{}).content||'',u:'https://vayow.in/'};
+const seoSet=(t,d,path)=>{try{const u=path?'https://vayow.in'+path:SEO0.u,mt=(s,v)=>{const e=document.querySelector(s);if(e)e.setAttribute('content',v)};
+document.title=t||SEO0.t;mt('meta[name="description"]',d||SEO0.d);mt('meta[property="og:title"]',t||SEO0.t);mt('meta[property="og:description"]',d||SEO0.d);mt('meta[property="og:url"]',u);
+const c=document.querySelector('link[rel="canonical"]');if(c)c.href=u}catch(e){}};
+const seoClip=(t,n)=>{t=(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1).trim()+'\u2026':t};

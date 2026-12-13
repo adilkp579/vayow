@@ -13,14 +13,22 @@ try{history.scrollRestoration='manual'}catch(e){}
 const navKey=p=>p==='dates'?DT.id:p==='detail'?D.kind+D.id:p==='program'?'g'+PGP.id:p==='place'?PLC.placeId+'|'+PLC.title+'|'+(PLC.state||''):p==='alldest'?'va'+VA.placeId:p==='allprog'?'pa':p==='allres'?'ar':p==='host'?'h'+HC.rid:'';
 const navCtx=()=>({D:{...D},PLC:{...PLC},CK,HST,Q:{...Q},HQ:{...HQ,am:[...HQ.am]},AC:{...AC},BT,BV,BBT,DT:{...DT},VA:{...VA},PA:{...PA},HC:{...HC},PGP:{...PGP}});
 const navSet=c=>{D={...c.D};PLC={...c.PLC};CK=c.CK;HST=c.HST;Q={...c.Q};HQ={...c.HQ,am:[...c.HQ.am]};AC={...c.AC};BT=c.BT;BV=c.BV;BBT=c.BBT;DT={...c.DT};VA={...(c.VA||{placeId:''})};PA={...(c.PA||{pay:'all'})};HC={...(c.HC||{owner:'',rid:''})};PGP={...(c.PGP||{id:'',from:'home'})}};
+/* address + title + description of the page being opened (destinations, districts, stays, activities and programs get their own) */
+function navUrl(p){let path='',t='',d='';try{
+ if(p==='place'&&PLC.destId){path='/destination/'+seoSlug(PLC.title,PLC.destId);t=PLC.title+' \u2014 '+PLC.sub+' | Vayow';d=seoClip((PLC.tag?PLC.tag+'. ':'')+(PLC.desc||('Visit '+PLC.title+' in '+PLC.sub+'. Photos, location, nearby destinations, stays and activities on Vayow.')),160)}
+ else if(p==='place'&&PLC.placeId){path='/district/'+seoSlug(PLC.title,PLC.placeId);t='Resorts, stays & activities in '+PLC.title+', '+PLC.sub+' | Vayow';d=seoClip(PLC.desc||('Find resorts, homestays, villas, activities and destinations in '+PLC.title+', '+PLC.sub+'. Book on Vayow.'),160)}
+ else if(p==='detail'){const r=D.kind==='act'?actOf(D.id):find(D.id);if(r){path='/'+(D.kind==='act'?'activity':'stay')+'/'+seoSlug(r.name,r.id);t=r.name+(r.city?' \u2014 '+r.city+', '+r.state:'')+' | Vayow';d=seoClip((r.tag?r.tag+'. ':'')+(r.desc||('Book '+r.name+' in '+r.city+' on Vayow.')),160)}}
+ else if(p==='program'&&PGP.id){const g=S.progs.find(x=>x.id===PGP.id)||S.myProgs.find(x=>x.id===PGP.id);if(g){path='/program/'+seoSlug(g.name,g.id);t=g.name+(g.city?' \u2014 '+g.city:'')+' | Vayow';d=seoClip((g.tag?g.tag+'. ':'')+(g.desc||('Program in '+g.city+' on Vayow.')),160)}}
+}catch(e){}
+seoSet(t,d,path);return path||'/#'+p}
 function go(p,pe){
 const cur=NAVS.get(NAVI);
 if(pe){navSet(pe.ctx);NAVI=pe.i}
 else{
 if(cur){cur.y=scrollY;cur.h=[...document.querySelectorAll('#'+cur.p+' .hs')].map(e=>e.scrollLeft);if(cur.p==='home'){cur.ctx.HQ={...HQ,am:[...HQ.am]};cur.ctx.HST=HST}else if(cur.p==='resorts')cur.ctx.Q={...Q};else if(cur.p==='activities')cur.ctx.AC={...AC};else if(cur.p==='allprog')cur.ctx.PA={...PA}}
 const k=navKey(p);
-if(cur&&cur.p===p&&cur.k===k){cur.ctx=navCtx();try{history.replaceState({i:cur.i},'','#'+p)}catch(e){}}
-else{const e={i:++NAVN,p,k,y:0,ctx:navCtx()};NAVS.set(e.i,e);try{(cur?history.pushState:history.replaceState).call(history,{i:e.i},'','#'+p)}catch(x){}NAVI=e.i}}
+if(cur&&cur.p===p&&cur.k===k){cur.ctx=navCtx();try{history.replaceState({i:cur.i},'',navUrl(p))}catch(e){}}
+else{const e={i:++NAVN,p,k,y:0,ctx:navCtx()};NAVS.set(e.i,e);try{(cur?history.pushState:history.replaceState).call(history,{i:e.i},'',navUrl(p))}catch(x){}NAVI=e.i}}
 badge();document.body.classList.toggle('onhero',false);document.body.classList.toggle('hasbar',['home','resorts','activities'].includes(p));document.body.classList.toggle('onprof',p==='profile');$$('.page').forEach(x=>x.classList.toggle('on',x.id===p));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===navOf(p)));({home:rHome,resorts:rResorts,activities:rActs,detail:rDetail,place:rPlace,program:rProgram,host:rHost,alldest:rAllDest,allprog:rAllProg,allres:rAllRes,dates:rDates,checkout:rCheckout,bookings:rBookings,profile:rProfile,about:rAbout,terms:rTerms,privacy:rPrivacy})[p]();
 if(pe){const y=pe.y||0,h=pe.h||[],to=()=>{$$('#'+p+' .hs').forEach((e,i)=>{if(h[i]!=null)e.scrollLeft=h[i]});if(Math.abs(scrollY-y)>2)scrollTo({top:y,behavior:'instant'})};to();requestAnimationFrame(to);let st=0;const stop=()=>{st=1};addEventListener('touchstart',stop,{once:true,passive:true});addEventListener('wheel',stop,{once:true,passive:true});[80,250,600,1200].forEach(t=>setTimeout(()=>{if(NAVI===pe.i&&!st)to()},t))}else scrollTo({top:0,behavior:'instant'});if(window.sbUpd)sbUpd()}
 function goBack(fb){const c=NAVS.get(NAVI);if(c&&c.i>0&&history.length>1)history.back();else go(fb||'home')}
