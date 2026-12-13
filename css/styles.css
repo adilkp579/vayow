@@ -1452,8 +1452,28 @@ body.sbin .sbar .hsr input{font-size:.8rem;font-weight:700}
 
 /* ===== Short heading (tagline) + destination info row ===== */
 .tgl{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:clamp(1.5rem,5.4vw,2.1rem);line-height:1.15;margin:20px 0 6px;color:var(--green)}
-.phb{top:0;bottom:auto;padding:18px 20px 70px;background:linear-gradient(#0b1f19d9,transparent)}
+.phb{padding:50px 16px 14px}
 .pinfo{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;margin:14px 4px 0;padding:12px 10px;border-radius:18px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 #fff}
 .pinfo b{font-size:1.05rem;color:var(--green);letter-spacing:.01em}
 .pinfo span{font-size:.85rem;color:var(--muted);font-weight:600}
 .pinfo+.psoc{justify-content:center}
+
+/* destination page: name beside Back; like/comment top-left of the photo (as on cards), location + counts top-right */
+.plhd{display:flex;align-items:center;gap:12px;margin:0 4px}
+.plhd .btn{flex:none}
+.plname{margin:0;min-width:0;font-size:clamp(1.5rem,6vw,2.4rem);line-height:1.1;overflow-wrap:anywhere}
+.dsr{position:absolute;right:10px;top:10px;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:1px;max-width:58%;padding:8px 12px;border-radius:14px;background:rgba(0,0,0,.36);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;text-align:right;font-size:.74rem;font-weight:600}
+.dsr b{font-size:.86rem;font-weight:800}
+.phero.vid .dsa,.phero.vid .dsr{display:none}
+
+/* destination page: icons left, location + counts right, under the photo */
+.pbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 4px 0}
+.pbar .psoc{flex:none;flex-wrap:nowrap}
+.dsr2{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;min-width:0;color:var(--green)}
+.dsr2 b{font-size:.98rem;overflow-wrap:anywhere}
+.dsr2 span{font-size:.82rem;font-weight:600;color:var(--muted)}
+.dtx{white-space:pre-line;overflow-wrap:anywhere}
+
+/* View all destinations: one-line names */
+#alldest .dest{min-width:0;overflow:hidden}
+#alldest .dest .dnm{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

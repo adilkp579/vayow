@@ -2,7 +2,7 @@
 let CK=null;                     /* CK.pm = chosen payment option: 'advance' (admin-set %) or 'full' */
 function rCheckout(){if(!CK)return go('home');const T=CK.kind==='ticket',r=T?actOf(CK.id):find(CK.id);
 const rows=T?`<div><span>${CK.d}, ${CK.sl}</span></div><div><span>${tkTxt(CK.t)}</span></div><div><span>Subtotal</span><span>${money(CK.t.sub)}</span></div><div><span>Taxes (${CK.t.rule.tax_pct}%)</span><span>${money(CK.t.tax)}</span></div>${CK.t.fee>0?`<div><span>Service fee</span><span>${money(CK.t.fee)}</span></div>`:''}<div><b>Total</b><b class="price">${money(CK.t.total)}</b></div>`
-:`<div><span>${esc(CK.data.in)} \u2192 ${esc(CK.data.out)}</span><span>${CK.n} night${CK.n>1?'s':''}</span></div><div><span>${esc(CK.data.room)} room, ${esc(CK.data.guests)} guest${CK.data.guests>1?'s':''}</span></div><div><span>Room charges</span><span>${money(CK.c.base)}</span></div><div><span>Taxes (${CK.c.rule.tax_pct}%)</span><span>${money(CK.c.tax)}</span></div>${CK.c.fee>0?`<div><span>Service fee</span><span>${money(CK.c.fee)}</span></div>`:''}<div><b>Total</b><b class="price">${money(CK.c.total)}</b></div>`;
+:`<div><span>${esc(CK.data.in)} \u2192 ${esc(CK.data.out)}</span><span>${CK.n} night${CK.n>1?'s':''}</span></div><div><span>${CK.data.rooms>1?CK.data.rooms+' × ':''}${esc(CK.data.room)} room, ${esc(CK.data.guests)} guest${CK.data.guests>1?'s':''}</span></div><div><span>Room charges</span><span>${money(CK.c.base)}</span></div><div><span>Taxes (${CK.c.rule.tax_pct}%)</span><span>${money(CK.c.tax)}</span></div>${CK.c.fee>0?`<div><span>Service fee</span><span>${money(CK.c.fee)}</span></div>`:''}<div><b>Total</b><b class="price">${money(CK.c.total)}</b></div>`;
 const who=T?CK.nm:CK.data.guest,TOT=T?CK.t.total:CK.data.total,RULE=T?CK.t.rule:CK.c.rule,ADV=advOf(TOT,RULE),where=T?'venue':'property';
 const payRows=`<div><span>Pay now</span><b id="ckpn"></b></div><div><span>Balance at the ${where}</span><span id="ckbl"></span></div>`;
 $('#checkout').innerHTML=`<section style="padding-top:100px"><div class="wrap"><button class="btn o sm" onclick="ckBack()">\u2190 Edit details</button><h2 style="margin-top:16px">Checkout</h2><div class="dp"><div>
@@ -30,7 +30,7 @@ try{
  if(CK.order&&CK.order.pm!==pm)await ckRelease();                       /* switched advance/full: release the old hold first */
  if(!CK.order){
   const payload=T?{kind:'activity',listing_id:CK.id,name:CK.nm,phone:CK.phone,whatsapp:CK.wa,note,pay_mode:pm,activity:{date:CK.d,slot:CK.sl,items:CK.t.items.map(i=>({name:i.name,qty:i.qty}))}}
-   :{kind:'stay',listing_id:CK.id,name:CK.data.guest,phone:CK.phone,whatsapp:CK.wa,note,pay_mode:pm,stay:{in:CK.data.in,out:CK.data.out,room:CK.data.room,guests:CK.data.guests}};
+   :{kind:'stay',listing_id:CK.id,name:CK.data.guest,phone:CK.phone,whatsapp:CK.wa,note,pay_mode:pm,stay:{in:CK.data.in,out:CK.data.out,room:CK.data.room,rooms:CK.data.rooms||1,guests:CK.data.guests}};
   const o=await API.checkoutOrder(payload);o.pm=pm;CK.order=o;ckRecord(T,o,note);
  }
  await CLOUD.loadRazorpay();

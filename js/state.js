@@ -27,7 +27,7 @@ const tkTxt=t=>t.items&&t.items.length?t.items.map(x=>x.qty+' × '+esc(x.name)).
 /* rule for a kind ('stay' | 'activity') + category: category rule, else the kind's default, else the built-in one. Same logic as the Worker. */
 const ruleOf=(kind,cat)=>{const k=s=>String(s||'').trim().toLowerCase(),rows=(S.pricing||[]).filter(x=>x.kind===kind),x=(k(cat)&&rows.find(y=>k(y.category)===k(cat)))||rows.find(y=>k(y.category)==='');return x?{tax_pct:+x.tax_pct,service_fee:+x.service_fee,advance_pct:+x.advance_pct}:DEFRULE[kind]};
 const advOf=(total,rule)=>Math.round(total*(rule.advance_pct/100));
-const calc=(r,room,n)=>{const rule=ruleOf('stay',r.type),base=rateOf(r,room)*n,tax=base*(rule.tax_pct/100);return{base,tax,fee:rule.service_fee,rule,total:Math.round(base+tax+rule.service_fee)}};   /* whole rupees: identical to the server's price */
+const calc=(r,room,n,rooms)=>{const rule=ruleOf('stay',r.type),base=rateOf(r,room)*n*(rooms>1?rooms:1),tax=base*(rule.tax_pct/100);return{base,tax,fee:rule.service_fee,rule,total:Math.round(base+tax+rule.service_fee)}};   /* whole rupees: identical to the server's price */
 /* default filter sets for the three search bars */
 const QDEF=()=>({q:'',max:20000,rating:0,type:'',am:[],sort:'near',in:'',out:'',g:2}),HQDEF=()=>({q:'',show:'all',type:'',cat:'',max:20000,sort:'near',am:[]}),ACDEF=()=>({q:'',cat:'',max:20000});
 /* local calendar date (YYYY-MM-DD), offset by n days. The UTC version is a day behind in India before 5:30 am. */

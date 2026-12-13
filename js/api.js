@@ -196,6 +196,8 @@
      modifyBooking: (ref, key, d) => CLOUD.request('/v1/bookings/modify', { body: { ref, key, ...d } }),
      /* dates nobody can book (green = booked/reserved, red = blocked) */
      async unavailable(id, ref) { const r = await SB.rpc('listing_unavailable', { p_listing: String(id), p_exclude_ref: ref || null }); return r.error ? [] : (r.data || []); },
+     /* rooms taken per day by guests + daily capacity (how many rooms one stay can give out on a day) */
+     async roomsUsed(id, ref) { const r = await SB.rpc('listing_rooms_used', { p_listing: String(id), p_exclude_ref: ref || null }); return r.error ? [] : (r.data || []); },
      async setDays(id, days, kind) {
        if (kind === 'free') return chk(await SB.from('listing_days').delete().eq('listing_id', id).in('day', days));
        return chk(await SB.from('listing_days').upsert(days.map(day => ({ listing_id: id, day, kind })), { onConflict: 'listing_id,day' }));

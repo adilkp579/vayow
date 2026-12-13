@@ -59,12 +59,11 @@
      const vemb = (PLC.videos || []).map(videoEmbed), vlinks = (PLC.videos || []).filter((u, k) => !vemb[k]);
      PLG = [...PLC.photos, ...vemb.filter(Boolean)]; PLI = 0;
      const col = (h, L, fn, none) => `<div class="pcol"><h3 class="pch">${h} <span class="sub">${L.length}</span></h3><div class="pcards">${L.length ? L.map(fn).join('') : `<div class="empty">${none}</div>`}</div></div>`;
-     $('#place').innerHTML = `<section style="padding-top:100px"><div class="wrap"><button class="btn o sm" style="margin-left:4px" onclick="goBack('home')">\u2190 Back</button>
-   <div class="phero" id="plm" style='background-image:${PLC.photos[0]}'><div class="phb">${PLC.type ? `<span class="tag">${esc(PLC.type)}</span>` : ''}<h1>${esc(PLC.title)}</h1></div></div>
+     $('#place').innerHTML = `<section style="padding-top:100px"><div class="wrap"><div class="plhd"><button class="btn o sm" onclick="goBack('home')">\u2190 Back</button><h1 class="plname">${esc(PLC.title)}</h1></div>
+   <div class="phero" id="plm" style='background-image:${PLC.photos[0]}'>${PLC.type ? `<div class="phb"><span class="tag">${esc(PLC.type)}</span></div>` : ''}</div>
    ${PLG.length > 1 ? `<div class="pts pplts">${PLG.map((x, i) => typeof x === 'string' ? `<button class="pt${i ? '' : ' on'}" aria-label="Photo ${i + 1}" onclick="plSet(${i})" style='background-image:${x}'></button>` : `<button class="pt pv" aria-label="Play ${x.label} video" onclick="plSet(${i})"><i>\u25b6</i><small>${x.label}</small></button>`).join('')}</div>` : ''}
-   <div class="pinfo"><b>${esc(PLC.sub)}</b><span>${stays.length} stay${stays.length === 1 ? '' : 's'} \u00b7 ${acts.length} activit${acts.length === 1 ? 'y' : 'ies'}</span></div>
-   ${PLC.destId ? socBar(PLC.destId) : ''}
-   ${PLC.tag ? `<h2 class="tgl" style="margin:18px 4px 0">${esc(PLC.tag)}</h2>` : ''}${PLC.desc ? `<p style="margin:${PLC.tag ? 8 : 16}px 4px 0">${esc(PLC.desc)}</p>` : ''}
+   <div class="pbar"${PLC.destId ? ` data-did="${PLC.destId}"` : ''}><div class="psoc" style="margin:0">${PLC.destId ? socBtns(PLC.destId, dsoc(PLC.destId)) : ''}</div><div class="dsr2"><b>${esc(PLC.sub)}</b><span>${stays.length} stay${stays.length === 1 ? '' : 's'} \u00b7 ${acts.length} activit${acts.length === 1 ? 'y' : 'ies'}</span></div></div>
+   ${PLC.tag ? `<h2 class="tgl" style="margin:18px 4px 0">${esc(PLC.tag)}</h2>` : ''}${PLC.desc ? `<p class="dtx" style="margin:${PLC.tag ? 8 : 16}px 4px 0">${esc(PLC.desc)}</p>` : ''}
    ${PLC.town ? `<div class="sum"><div><span>Town</span><span>${esc(PLC.town)}</span></div><div><span>Street</span><span style="text-align:right">${esc(PLC.street)}</span></div>${PLC.landmark ? `<div><span>Landmark</span><span style="text-align:right">${esc(PLC.landmark)}</span></div>` : ''}</div>` : PLC.location ? `<div class="sum"><div><span>Location</span><span style="text-align:right">${esc(PLC.location)}</span></div></div>` : ''}
    ${vlinks.length ? `<div class="row" style="margin:14px 4px 0">${vlinks.filter(safeUrl).map((u, k) => `<a class="btn o sm" style="text-decoration:none;display:inline-block" href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer">\u25b6 Watch video ${k + 1}</a>`).join('')}</div>` : ''}
    ${famHtml()}

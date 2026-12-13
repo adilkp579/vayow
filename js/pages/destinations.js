@@ -16,6 +16,9 @@
    const destNear = L => L.slice().sort(nearCmp);
    const deCard = d => { const s = dsoc(d.id); return `<div class="dest" role="link" tabindex="0" data-did="${d.id}" style='background-image:${shade},${bgUrl(d.photos[0])}' onclick="placeGoDest('${d.id}')" onkeydown="if(event.key==='Enter')placeGoDest('${d.id}')"><div class="dsa">${socBtns(d.id, s)}</div>${esc(d.name || d.city)}</div>`; };
    
+   /* card for the View all page: no like/comment icons, name on ONE line (cut with ... when too long; the full name shows on the destination page) */
+   const deCardV = d => `<div class="dest" role="link" tabindex="0" style='background-image:${shade},${bgUrl(d.photos[0])}' onclick="placeGoDest('${d.id}')" onkeydown="if(event.key==='Enter')placeGoDest('${d.id}')"><span class="dnm">${esc(d.name || d.city)}</span></div>`;
+   
    /* ---- View all: its own page "All destinations" with the district name + Back at the top; every destination card of that district, 2 per row on mobile, 4 on desktop ---- */
    let VA = { placeId: '' };
    function destViewAll() { const L = curLoc(); VA = { placeId: L ? L.id : '' }; go('alldest'); }
@@ -26,7 +29,7 @@
      if (VA.placeId && !P) return go('home');
      const list = destNear(S.dests.filter(d => !P || d.place_id === P.id));
      $('#alldest').innerHTML = `<section style="padding-top:100px"><div class="wrap"><div class="vahd"><button class="btn o sm" onclick="goBack('home')">\u2190 Back</button><div class="vat"><h1>${P ? esc(P.city) : 'All destinations'}</h1><div class="sub">${P ? esc(P.state) + ' \u00b7 ' : ''}${list.length} destination${list.length === 1 ? '' : 's'}</div></div></div>
-   ${list.length ? `<div class="vagrid">${list.map(deCard).join('')}</div>` : `<div class="empty">No destinations${P ? ' in ' + esc(P.city) : ''} yet. Go back and tap + to add one.</div>`}</div></section>`;
+   ${list.length ? `<div class="vagrid">${list.map(deCardV).join('')}</div>` : `<div class="empty">No destinations${P ? ' in ' + esc(P.city) : ''} yet. Go back and tap + to add one.</div>`}</div></section>`;
    }
    
    function dsecHtml() {
@@ -53,7 +56,7 @@
    const ICO_HEART = '<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.8-4.7-9.6-9.6C1.2 7.700 3.200 4.500 6.500 4.500c2.100 0 3.700 1.200 5.500 3.200 1.800-2 3.400-3.200 5.500-3.200 3.300 0 5.300 3.200 4.100 6.400-1.800 4.900-9.600 9.600-9.600 9.600z"/></svg>';
    const ICO_CHAT = '<svg viewBox="0 0 24 24"><path d="M21 11.500a8.500 8.500 0 0 1-12.300 7.600L3.500 20.500l1.500-4.600A8.500 8.500 0 1 1 21 11.500z"/></svg>';
    const socBtns = (id, s) => `<button type="button" class="dsb lk${s.liked ? ' on' : ''}" aria-label="Like" aria-pressed="${s.liked}" onclick="event.stopPropagation();destLike('${id}')">${ICO_HEART}<b>${s.likes}</b></button><button type="button" class="dsb cmb${s.commented ? ' me' : ''}" aria-label="Comments" onclick="event.stopPropagation();destComments('${id}')">${ICO_CHAT}<b>${s.comments}</b></button>`;
-   const socBar = id => `<div class="psoc" data-did="${id}">${socBtns(id, dsoc(id))}<span class="sub">Tap the comment icon to read or add comments</span></div>`;
+   const socBar = id => `<div class="psoc" data-did="${id}">${socBtns(id, dsoc(id))}</div>`;
    function dsocPaint(id) {                      // update every card / bar for this destination in place (keeps scroll position)
      const s = dsoc(id);
      $$(`[data-did="${id}"] .lk`).forEach(b => { b.classList.toggle('on', s.liked); b.setAttribute('aria-pressed', s.liked); b.querySelector('b').textContent = s.likes; });
