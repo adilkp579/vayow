@@ -33,11 +33,11 @@ function deviceId(){try{let d=localStorage.getItem('vd_device');if(!d||d.length<
 
 /* YouTube / Instagram (post, reel) / Facebook video link -> inline player. Returns null for anything else. */
 function videoEmbed(u){u=(u||'').trim();let m;
-if(m=u.match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i))return{kind:'yt',label:'YouTube',src:'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0&playsinline=1'};
-if(m=u.match(/^https:\/\/(?:www\.)?instagram\.com\/(?:[A-Za-z0-9_.]+\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i))return{kind:'ig',label:'Instagram',src:'https://www.instagram.com/'+(m[1].toLowerCase()==='reels'?'reel':m[1].toLowerCase())+'/'+m[2]+'/embed/'};
-if(/^https:\/\/(?:www\.|m\.|web\.)?facebook\.com\/\S+/i.test(u)||/^https:\/\/fb\.watch\/\S+/i.test(u))return{kind:'fb',label:'Facebook',src:'https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(u)+'&show_text=false&width=560'};
+if(m=u.match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i))return{kind:'yt',url:u,label:'YouTube',src:'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0&playsinline=1'};
+if(m=u.match(/^https:\/\/(?:www\.|m\.)?instagram\.com\/(?:[A-Za-z0-9_.]+\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i))return{kind:'ig',url:u,label:'Instagram',src:'https://www.instagram.com/'+(m[1].toLowerCase()==='reels'?'reel':m[1].toLowerCase())+'/'+m[2]+'/embed/'};
+if(/^https:\/\/(?:www\.|m\.|web\.)?facebook\.com\/\S+/i.test(u)||/^https:\/\/fb\.watch\/\S+/i.test(u))return{kind:'fb',url:u,label:'Facebook',src:'https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(u)+'&show_text=false&width=560'};
 return null}
-const vFrame=(v,t)=>`<iframe src="${v.src}" title="${t||v.label+' video'}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; clipboard-write; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation"></iframe>`;
+const vFrame=(v,t)=>(v.kind==='yt'?'':`<a class="vop" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">Open on ${v.label} \u2197</a>`)+`<iframe src="${v.src}" title="${t||v.label+' video'}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; clipboard-write; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation"></iframe>`;
 
 /* "Add more link" rows (max 5): w = rows container, addBtn, err = error element, init = existing links. get() returns the non-empty links. */
 function vlRows(w,addBtn,err,init){let VL=[...(init||[])];if(!VL.length)VL=[''];
@@ -109,3 +109,8 @@ const seoSet=(t,d,path)=>{try{const u=path?'https://vayow.in'+path:SEO0.u,mt=(s,
 document.title=t||SEO0.t;mt('meta[name="description"]',d||SEO0.d);mt('meta[property="og:title"]',t||SEO0.t);mt('meta[property="og:description"]',d||SEO0.d);mt('meta[property="og:url"]',u);
 const c=document.querySelector('link[rel="canonical"]');if(c)c.href=u}catch(e){}};
 const seoClip=(t,n)=>{t=(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1).trim()+'\u2026':t};
+
+/* Instagram / Facebook embeds report their real height (any video size: reel, post, square, landscape); fit the frame to it */
+window.addEventListener('message',e=>{if(!/^https:\/\/(www\.)?(instagram|facebook)\.com$/.test(e.origin))return;let d=e.data;try{if(typeof d==='string')d=JSON.parse(d)}catch(x){return}
+const h=d&&d.type==='MEASURE'&&d.details&&+d.details.height;if(!h||h<100)return;
+document.querySelectorAll('iframe').forEach(f=>{if(f.contentWindow===e.source){f.style.height=Math.min(h,1100)+'px';f.parentElement.classList.add('vfit')}})});

@@ -1477,3 +1477,9 @@ body.sbin .sbar .hsr input{font-size:.8rem;font-weight:700}
 /* View all destinations: one-line names */
 #alldest .dest{min-width:0;overflow:hidden}
 #alldest .dest .dnm{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* videos: Instagram / Facebook frames take the height the embed asks for (reels, posts, any size); "Open on ..." link as a fallback */
+.vop{position:absolute;top:8px;right:8px;z-index:3;padding:5px 11px;border-radius:999px;font-size:.72rem;font-weight:700;text-decoration:none;color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.35)}
+.pvid.vfit,.pm.vid.vfit,.phero.vid.vfit{aspect-ratio:auto!important;height:auto!important}
+.vfit iframe{position:static!important;display:block;width:100%}
+.pvid.ig,.pvid.fb,.phero.vid[data-k="ig"],.phero.vid[data-k="fb"],.pm.vid[data-k="ig"],.pm.vid[data-k="fb"]{min-height:480px}

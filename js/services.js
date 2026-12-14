@@ -88,7 +88,7 @@ async function boot() {
     if (CTRY) S.places = RAWP.filter(p => countryOf(p) === CTRY);
     if (dc && CTRY && !S.ctryPick && !sameCountry(CTRY, dc)) setTimeout(() => toast('Not available in ' + dc.name + ' yet. Showing ' + CTRY + '.'), 2500);
     /* everything below is independent, so it loads at the same time (it used to be one request after another) */
-    const hasTok = (() => { try { return Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k)); } catch (e) { return true; } })();   // no saved login = a guest: skip the sign-in check
+    const hasTok = (() => { try { return Object.keys(localStorage).some(k => k === 'vayow-owner-auth' || /^sb-.+-auth-token$/.test(k)); } catch (e) { return true; } })();   // no saved login = a guest: skip the sign-in check
     await Promise.all([
       loadOptions().catch(() => {}),   // tables exist only after supabase/schema.sql
       loadPricing().catch(() => {}),   // tax / service fee / advance % set by the admin (built-in defaults until then)
