@@ -14,7 +14,7 @@ function seoOpen(){const q=window.SEO||{},id=q.id;let ok=false;try{
    const hideSplash=()=>{if(!SPL||SPL.dataset.h)return;SPL.dataset.h=1;SPL.classList.add('out');setTimeout(()=>SPL.remove(),600)};
    setTimeout(()=>{hideSplash();openLocGate()},6000); /* safety: never stuck on the loading page (e.g. the permission prompt is ignored) */
    locPrefetch(); /* GPS + district lookup start NOW, in parallel with loading the data */
-   boot().finally(()=>{if(!window.SEO&&!(S.locMode==='manual'&&curLoc())&&S.places.length)setNoLoc(true); /* no chosen location yet: stay on the skeleton page until one is picked or detected */
+   boot().finally(()=>{try{liveStart()}catch(e){}if(!window.SEO&&!(S.locMode==='manual'&&curLoc())&&S.places.length)setNoLoc(true); /* no chosen location yet: stay on the skeleton page until one is picked or detected */
     if(window.SEO)seoOpen();else go(START);
     const loc=window.SEO?Promise.resolve():autoLoc(); /* current location is detected on every visit */
     /* the loading page stays until the district is known (or detection failed), but at least 2 s so the welcome animation and text can be read; a visitor who already chose a district manually does not wait */

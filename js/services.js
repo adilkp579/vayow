@@ -101,3 +101,40 @@ async function boot() {
     ]);
   } catch (e) { toast('Could not load data. Check your connection.'); }
 }
+
+/* ===== Live updates: new / approved / removed stays, activities, destinations and programs show up on every open page without a refresh =====
+   Two triggers: Supabase Realtime (instant, needs the publication lines at the end of schema.sql) and a 45 s check as a fallback
+   (also runs when the tab is shown again). The page is redrawn only when something really changed, never while a pop-up is open
+   or someone is typing, and the scroll position (also of the sideways rows) is kept. */
+const LIVEP = { home: () => rHome(), resorts: () => rResorts(), activities: () => rActs(), place: () => rPlace(), alldest: () => rAllDest(), allprog: () => rAllProg(), allres: () => rAllRes(), allstays: () => rAllStays() };
+let LIVESIG = '', LIVEBUSY = false, LIVET = 0, LIVEX = 0;
+const liveSig = () => { try { return JSON.stringify([S.props, S.prods, S.dests, S.progs, S.hero, S.famous, S.places]); } catch (e) { return String(Math.random()); } };
+async function liveSync(force) {
+  if (LIVEBUSY || !API.ready() || (document.hidden && !force)) return;
+  if (!LIVESIG) LIVESIG = liveSig();
+  LIVEBUSY = true;
+  try {
+    await Promise.all([loadPlaces(), loadHero().catch(() => {}), loadFamous().catch(() => {}), loadDestinations().catch(() => {}), loadPrograms().catch(() => {}), loadListings().catch(() => {})]);
+    const sig = liveSig(); if (sig === LIVESIG) return; LIVESIG = sig;
+    const cur = NAVS.get(NAVI), fn = cur && LIVEP[cur.p], ae = document.activeElement;
+    if (!fn || dlg.open || (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) return;   // data is fresh; the page redraws on the next visit
+    const y = scrollY, h = [...document.querySelectorAll('#' + cur.p + ' .hs')].map(e => e.scrollLeft);
+    fn();
+    const back = () => { document.querySelectorAll('#' + cur.p + ' .hs').forEach((e, i) => { if (h[i] != null) e.scrollLeft = h[i]; }); if (Math.abs(scrollY - y) > 2) scrollTo({ top: y, behavior: 'instant' }); };
+    back(); requestAnimationFrame(back);
+  } catch (e) { /* try again at the next check */ } finally { LIVEBUSY = false; }
+}
+function liveStart() {
+  if (LIVEX || !API.ready()) return; LIVEX = 1;
+  const kick = () => { clearTimeout(LIVET); LIVET = setTimeout(liveSync, 800); };   // many changes at once = one reload
+  setInterval(liveSync, 45000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) liveSync(); });
+  addEventListener('online', () => liveSync());
+  try {
+    if (typeof SB !== 'undefined' && SB && SB.channel) {
+      let ch = SB.channel('vayow-live');
+      ['listings', 'destinations', 'programs', 'places', 'hero_cards', 'famous_places'].forEach(t => { ch = ch.on('postgres_changes', { event: '*', schema: 'public', table: t }, kick); });
+      ch.subscribe();
+    }
+  } catch (e) { /* the 45 s check still works */ }
+}

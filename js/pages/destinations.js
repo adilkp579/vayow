@@ -17,7 +17,24 @@
    const deCard = d => { const s = dsoc(d.id); return `<div class="dest" role="link" tabindex="0" data-did="${d.id}" style='background-image:${shade},${bgUrl(d.photos[0])}' onclick="placeGoDest('${d.id}')" onkeydown="if(event.key==='Enter')placeGoDest('${d.id}')"><div class="dsa">${socBtns(d.id, s)}</div>${esc(d.name || d.city)}</div>`; };
    
    /* card for the View all page: no like/comment icons, name on ONE line (cut with ... when too long; the full name shows on the destination page) */
-   const deCardV = d => `<div class="dest" role="link" tabindex="0" style='background-image:${shade},${bgUrl(d.photos[0])}' onclick="placeGoDest('${d.id}')" onkeydown="if(event.key==='Enter')placeGoDest('${d.id}')"><span class="dnm">${esc(d.name || d.city)}</span></div>`;
+   /* ---- distance from the visitor to a destination: coordinates come from its Google Maps link (short share links are resolved once by the Worker and remembered) ---- */
+   let DXY = {}; try { DXY = JSON.parse(localStorage.getItem('vy_dxy') || '{}') || {}; } catch (e) { DXY = {}; }
+   const dxyLocal = u => { let s = String(u || ''); try { s = decodeURIComponent(s); } catch (e) {} const n = (a, b) => { a = +a; b = +b; return Math.abs(a) <= 90 && Math.abs(b) <= 180 && (a || b) ? [a, b] : null; };
+     let m = /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/.exec(s) || /[?&](?:q|ll|query|destination|center|daddr)=(-?\d+(?:\.\d+)?)[,+ ]\s*(-?\d+(?:\.\d+)?)/.exec(s) || /\/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/.exec(s) || /\/place\/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/.exec(s);
+     return m ? n(m[1], m[2]) : null; };
+   const dxyOf = d => dxyLocal(d.link) || (DXY[d.link] && DXY[d.link] !== 'x' ? DXY[d.link] : null);
+   const dKm = k => k < 1 ? Math.max(1, Math.round(k * 10) * 100) + ' m' : (k < 10 ? (Math.round(k * 10) / 10) : Math.round(k)) + ' km';
+   const dgoTxt = d => { const a = LIVEXY, b = dxyOf(d); return 'Go to' + (a && b ? ' ' + dKm(hav(a, b)) : ''); };
+   const deCardV = d => `<div class="dcv"><div class="dest" role="link" tabindex="0" style='background-image:${shade},${bgUrl(d.photos[0])}' onclick="placeGoDest('${d.id}')" onkeydown="if(event.key==='Enter')placeGoDest('${d.id}')"></div><div class="dcr"><span class="dnm" onclick="placeGoDest('${d.id}')">${esc(d.name || d.city)}</span><button type="button" class="dgo" data-gid="${d.id}" onclick="dGo(event,'${d.id}')">${esc(dgoTxt(d))}</button></div></div>`;
+   function dGo(e, id) { e.stopPropagation(); const d = S.dests.find(x => x.id === id); if (d && /^https:\/\//.test(d.link || '')) window.open(d.link, '_blank', 'noopener'); }
+   function dgoFill() {
+     const upd = () => $$('#alldest .dgo').forEach(b => { const d = S.dests.find(x => x.id === b.dataset.gid); if (d) b.textContent = dgoTxt(d); });
+     if (!LIVEXY && navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { LIVEXY = [p.coords.latitude, p.coords.longitude]; upd(); }, () => {}, { maximumAge: 6e5, timeout: 8000 });
+     const todo = [...new Set(S.dests.filter(d => $('#alldest .dgo[data-gid="' + d.id + '"]') && !dxyOf(d) && DXY[d.link] !== 'x' && /^https:\/\//.test(d.link || '')).map(d => d.link))], base = (window.VAYOW_CONFIG || {}).API_BASE;
+     if (!todo.length || !base) return;
+     let i = 0; const next = async () => { while (i < todo.length) { const u = todo[i++]; try { const r = await fetch(base + '/v1/geo/resolve?u=' + encodeURIComponent(u)); if (r.ok) { const j = await r.json(); DXY[u] = [j.lat, j.lng]; } else if (r.status === 404 || r.status === 400) DXY[u] = 'x'; } catch (e) {} } };
+     Promise.all([next(), next(), next()]).then(() => { try { localStorage.setItem('vy_dxy', JSON.stringify(DXY)); } catch (e) {} upd(); });
+   }
    
    /* ---- View all: its own page "All destinations" with the district name + Back at the top; every destination card of that district, 2 per row on mobile, 4 on desktop ---- */
    let VA = { placeId: '' };
@@ -30,6 +47,7 @@
      const list = destNear(S.dests.filter(d => !P || d.place_id === P.id));
      $('#alldest').innerHTML = `<section style="padding-top:100px"><div class="wrap"><div class="vahd"><button class="btn o sm" onclick="goBack('home')">\u2190 Back</button><div class="vat"><h1>${P ? esc(P.city) : 'All destinations'}</h1><div class="sub">${P ? esc(P.state) + ' \u00b7 ' : ''}${list.length} destination${list.length === 1 ? '' : 's'}</div></div></div>
    ${list.length ? `<div class="vagrid">${list.map(deCardV).join('')}</div>` : `<div class="empty">No destinations${P ? ' in ' + esc(P.city) : ''} yet. Go back and tap + to add one.</div>`}</div></section>`;
+     dgoFill();
    }
    
    function dsecHtml() {

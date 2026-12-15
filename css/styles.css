@@ -1483,3 +1483,12 @@ body.sbin .sbar .hsr input{font-size:.8rem;font-weight:700}
 .pvid.vfit,.pm.vid.vfit,.phero.vid.vfit{aspect-ratio:auto!important;height:auto!important}
 .vfit iframe{position:static!important;display:block;width:100%}
 .pvid.ig,.pvid.fb,.phero.vid[data-k="ig"],.phero.vid[data-k="fb"],.pm.vid[data-k="ig"],.pm.vid[data-k="fb"]{min-height:480px}
+
+/* ===== View all destinations: name + "Go to N km" under the photo ===== */
+#alldest .dcv{min-width:0;display:flex;flex-direction:column;gap:8px}
+#alldest .dcv .dest{width:100%}
+#alldest .dcr{display:flex;align-items:center;gap:8px;min-width:0}
+#alldest .dcr .dnm{flex:1 1 auto;min-width:0;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:1rem;line-height:1.2;color:var(--ink,#1b1b17);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#alldest .dcr .dgo{flex:none;border:1px solid #163d3233;background:#163d32;color:#fff;border-radius:99px;padding:6px 9px;font:700 .68rem Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer;min-height:32px}
+#alldest .dcr .dgo:active{transform:scale(.97)}#alldest .dcr .dgo:focus-visible{outline:2px solid #c5a46d;outline-offset:2px}
+@media(min-width:760px){#alldest .dcr .dnm{font-size:1.25rem}#alldest .dcr .dgo{font-size:.8rem;padding:8px 14px}}

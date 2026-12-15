@@ -161,9 +161,16 @@
      const n = s => A.L.filter(x => x.status === s).length, dp = A.dests.filter(d => d.status === 'pending').length;
      const badge = { Approvals: n('pending'), Destinations: dp, Programs: A.progs.filter(x => x.status === 'pending').length, Bugs: A.bugs.filter(b => b.status === 'open').length, Bookings: (typeof M !== 'undefined' && M.loaded) ? scopedB().filter(b => b.status === 'Pending').length : 0 }, cnt = { Countries: countries().length, States: states().length, Districts: A.places.length, Resorts: A.L.filter(l => l.kind === 'stay').length, Activities: A.L.filter(l => l.kind === 'activity').length, 'Hero cards': A.hero.length, 'Famous places': A.famous.length, Comments: A.cm.length, Owners: A.owners.length, 'Live destinations': A.dests.filter(d => d.status === 'published').length };
      const nav = MENU.map(t => `<button data-t="${t}" class="${t === A.tab ? 'on' : ''}">${ico(t)}<span>${t}</span>${badge[t] ? `<i class="abd">${badge[t]}</i>` : cnt[t] != null ? `<em>${cnt[t]}</em>` : ''}</button>`).join('');
+     const oldSd = document.querySelector('.asd'), sdTop = oldSd ? oldSd.scrollTop : null;
      app.innerHTML = `<header class="ah"><div class="in"><div class="brand"><button class="amb" id="mb" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="mk"></span>Vayow <small>Admin</small></div><div class="ar"><span class="sub">${esc(A.user.email)}</span><button class="btn o sm" id="lo">Log out</button></div></div></header>
    <div class="ash${A.nav ? ' open' : ''}"><div class="asd"><div class="asx"><b>Menu</b><button id="mb2" aria-label="Close menu">&times;</button></div><div class="asn">${nav}</div></div><div class="ask"></div>
    <div class="amn"><div class="ahd"><h2>${A.tab}</h2>${ctryBtn()}</div>${GLOBAL_TABS[A.tab] ? `<p class="sub actn">${GLOBAL_TABS[A.tab]}</p>` : ''}<div id="pn"></div></div></div>`;
+     /* keep the side menu where it was scrolled; first time, bring the active item into view */
+     const sd = document.querySelector('.asd');
+     if (sd) {
+       if (sdTop != null) sd.scrollTop = sdTop;
+       else { const on = sd.querySelector('button.on'); if (on) { const r = on.getBoundingClientRect(), s = sd.getBoundingClientRect(); if (r.top < s.top || r.bottom > s.bottom) sd.scrollTop += r.top - s.top - s.height / 2 + r.height / 2; } }
+     }
      panel();
    }
    
@@ -205,8 +212,19 @@
      } else if (A.tab === 'Live destinations') {
        liveDestPanel(el);
      } else if (A.tab === 'Programs') {
-       const D = A.progs.filter(d => A.pf === 'all' || d.status === A.pf);
-       el.innerHTML = `<p class="sub" style="margin-bottom:10px">Programs suggested by visitors with the + button under Today's programs. Check the date, the Free / Paid entry and the venue, then approve. Approved programs show on Home on their program date.</p><div class="hch" style="margin:0 0 12px">${[['pending', 'Pending'], ['published', 'Published'], ['rejected', 'Rejected'], ['all', 'All']].map(([v, l]) => `<button type="button" data-fp="${v}" class="${A.pf === v ? 'on' : ''}">${l}</button>`).join('')}</div>${D.length ? `<div class="lst">${D.map(prow).join('')}</div>` : '<div class="empty"><p>No programs here.</p></div>'}`;
+       const nk = x => String(x || '').trim().toLowerCase(), td = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+       const STS = states(); if (A.ps && A.ps !== 'all' && !STS.some(([n]) => nk(n) === nk(A.ps))) A.ps = 'all';
+       const DS = A.ps && A.ps !== 'all' ? (STS.find(([n]) => nk(n) === nk(A.ps)) || [, []])[1].map(p => p.city).filter((c, i, a) => a.indexOf(c) === i).sort((x, y) => x.localeCompare(y)) : [];
+       if (A.pd && A.pd !== 'all' && !DS.some(c => nk(c) === nk(A.pd))) A.pd = 'all';
+       const base = A.progs.filter(d => (!A.ps || A.ps === 'all' || nk(d.state) === nk(A.ps)) && (!A.pd || A.pd === 'all' || nk(d.city) === nk(A.pd)));
+       const isLive = d => d.status === 'published' && d.program_date >= td;
+       const SF = [['pending', 'Pending', d => d.status === 'pending'], ['published', 'Published', d => d.status === 'published'], ['live', 'Live', isLive], ['rejected', 'Rejected', d => d.status === 'rejected'], ['all', 'All', () => true]];
+       const fn = (SF.find(x => x[0] === A.pf) || SF[4])[2], D = base.filter(fn);
+       const chips = (list, attr, cur) => list.map(([v, l]) => `<button type="button" data-${attr}="${esc(v)}" class="${nk(cur || 'all') === nk(v) ? 'on' : ''}">${esc(l)}</button>`).join('');
+       el.innerHTML = `<p class="sub" style="margin-bottom:10px">Programs suggested by visitors with the + button under Today's programs. Check the date, the Free / Paid entry and the venue, then approve. Approved programs show on Home on their program date. <b>Live</b> = published programs happening today or later.</p>
+   <div class="hch" style="margin:0 0 10px">${chips([['all', 'All states'], ...STS.map(([n]) => [n, n])], 'ps', A.ps)}</div>
+   ${DS.length ? `<div class="hch" style="margin:0 0 10px">${chips([['all', 'All districts'], ...DS.map(c => [c, c])], 'pd', A.pd)}</div>` : ''}
+   <div class="hch" style="margin:0 0 12px">${SF.map(([v, l, f]) => `<button type="button" data-fp="${v}" class="${(A.pf || 'pending') === v ? 'on' : ''}">${l} <em>${base.filter(f).length}</em></button>`).join('')}</div>${D.length ? `<div class="lst">${D.map(prow).join('')}</div>` : '<div class="empty"><p>No programs here.</p></div>'}`;
      } else if (A.tab === 'Bookings') {
        bookingsPanel(el);
      } else if (A.tab === 'Owner payments') {
@@ -738,13 +756,15 @@
    app.addEventListener('submit', e => { const f = e.target.closest('form[data-of]'); if (!f) return; e.preventDefault(); optAdd(f.dataset.of, f.elements.n.value); });
    
    async function onClick(e) {
-     const t = e.target.closest('[data-t],[data-fl],[data-fd],[data-fp],[data-fb],[data-fm],[data-a],#lo,#mb,#mb2,.ask'); if (!t) return;
+     const t = e.target.closest('[data-t],[data-fl],[data-fd],[data-fp],[data-ps],[data-pd],[data-fb],[data-fm],[data-a],#lo,#mb,#mb2,.ask'); if (!t) return;
      try {
        if (t.id === 'lo') { await SB.auth.signOut(); A.user = null; return renderLogin(); }
        if (t.id === 'mb' || t.id === 'mb2' || t.classList.contains('ask')) { A.nav = t.id === 'mb' ? !A.nav : false; lockNav(); return $('.ash').classList.toggle('open', A.nav); }
        if (t.dataset.t) { if (A.tab !== t.dataset.t) A.q = ''; A.tab = t.dataset.t; A.nav = false; if (t.dataset.fv) A.f = t.dataset.fv; else if (['Resorts', 'Activities'].includes(A.tab)) A.f = 'all'; return render(); }
        if (t.dataset.fl) { A.f = t.dataset.fl; return panel(); }
        if (t.dataset.fd) { A.df = t.dataset.fd; return panel(); }
+       if (t.dataset.ps) { A.ps = t.dataset.ps; A.pd = 'all'; return panel(); }
+       if (t.dataset.pd) { A.pd = t.dataset.pd; return panel(); }
        if (t.dataset.fp) { A.pf = t.dataset.fp; return panel(); }
        if (t.dataset.fb) { A.bf = t.dataset.fb; return panel(); }
        if (t.dataset.fm) {
