@@ -33,7 +33,7 @@
    
    function mapDest(r) {
      const ph = r.photos && r.photos.length ? r.photos : [r.photo];
-     return { id: r.id, name: r.name || r.city, place_id: r.place_id, town: r.town || '', street: r.street || '', landmark: r.landmark || '', state: r.state, city: r.city, type: r.type, location: r.location, link: r.maps_link,
+     return { id: r.id, name: r.name || r.city, place_id: r.place_id, town: r.town || '', street: r.street || '', landmark: r.landmark || '', state: r.state, city: r.city, type: r.type, location: r.location, link: r.maps_link, lat: r.lat == null ? null : +r.lat, lng: r.lng == null ? null : +r.lng,
        photos: ph, video: r.video_url || '', videos: (r.video_links && r.video_links.length) ? r.video_links : (r.video_url ? [r.video_url] : []), desc: r.description || '', tag: r.tagline || '', nearby: r.nearby || [], created: Date.parse(r.created_at) };
    }
    
@@ -92,7 +92,7 @@
        const id = crypto.randomUUID(), urls = [];
        urls.push(...await Promise.all(p.photos.map(x => CLOUD.uploadPhoto(x, 'destination'))));   // R2, via the Worker; all photos at the same time, order kept
        const { error } = await SB.from('destinations').insert({ id, name: p.name, place_id: p.place_id, state: p.state, city: p.city, type: p.type, location: p.location,
-         town: p.town, street: p.street, landmark: p.landmark || null, maps_link: p.maps_link, description: p.description, tagline: p.tagline || null, photo: urls[0], photos: urls, video_url: p.video_url || null, video_links: p.videos || [] });
+         town: p.town, street: p.street, landmark: p.landmark || null, maps_link: p.maps_link, lat: p.lat == null ? null : p.lat, lng: p.lng == null ? null : p.lng, description: p.description, tagline: p.tagline || null, photo: urls[0], photos: urls, video_url: p.video_url || null, video_links: p.videos || [] });
        if (error) throw error;
      },
    

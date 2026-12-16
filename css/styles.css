@@ -1492,3 +1492,36 @@ body.sbin .sbar .hsr input{font-size:.8rem;font-weight:700}
 #alldest .dcr .dgo{flex:none;border:1px solid #163d3233;background:#163d32;color:#fff;border-radius:99px;padding:6px 9px;font:700 .68rem Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer;min-height:32px}
 #alldest .dcr .dgo:active{transform:scale(.97)}#alldest .dcr .dgo:focus-visible{outline:2px solid #c5a46d;outline-offset:2px}
 @media(min-width:760px){#alldest .dcr .dnm{font-size:1.25rem}#alldest .dcr .dgo{font-size:.8rem;padding:8px 14px}}
+/* View all destinations: bigger cards, less side space */
+@media(max-width:759px){#alldest .vagrid{padding:0 2px;gap:8px}#alldest .dcr{gap:6px}}
+@media(min-width:760px){#alldest .wrap{max-width:1400px;padding:0 14px}#alldest .vagrid{gap:14px}}
+
+/* ===== Ticket / room options: one smooth row of buttons ===== */
+.opts{position:relative;margin:0 -2px}
+.optrow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;padding:4px 2px 8px;scrollbar-width:none;overscroll-behavior-x:contain}
+.optrow::-webkit-scrollbar{display:none}
+.opt{flex:0 0 auto;scroll-snap-align:center;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:112px;max-width:70vw;padding:10px 16px;border-radius:18px;border:1px solid #163d3233;background:#ffffffb3;color:#163d32;font-family:Manrope,system-ui,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);box-shadow:inset 0 1px 0 #fff;transition:background .25s,color .25s,border-color .25s,transform .15s,box-shadow .25s}
+.opt b{font-size:.92rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.opt span{font-size:.8rem;opacity:.75;white-space:nowrap}
+.opt:active{transform:scale(.97)}.opt:focus-visible{outline:2px solid #c5a46d;outline-offset:2px}
+.opt.on{background:linear-gradient(135deg,#163d32,#1f5444);color:#fff;border-color:#163d32;box-shadow:0 6px 18px #163d3240}
+.opt.on span{opacity:.9;color:#e9d9b0}
+#sidep.flip{animation:optflip .3s ease}
+@keyframes optflip{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.optrow{scroll-behavior:auto}#sidep.flip{animation:none}.opt{transition:none}}
+.dp>div,.opts{min-width:0;max-width:100%}.opts{overflow:hidden}
+
+/* ===== Stay type bar (Find your stay): icon over one-line name, like the search tabs ===== */
+.ttabs{display:flex;gap:2px;margin-top:8px;padding:8px 6px 6px;border-radius:24px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-x:contain;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);border:1px solid rgba(255,255,255,.75);box-shadow:0 10px 30px #1b3a2d1f,inset 0 1px 0 rgba(255,255,255,.9)}
+.ttabs::-webkit-scrollbar{display:none}
+.ttabs button{flex:1 0 auto;min-width:68px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 8px 4px;background:none;border:0;cursor:pointer;color:#163d32b3;font:600 .78rem Manrope,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.ttabs i{width:46px;height:40px;border-radius:99px;display:grid;place-items:center;transition:background .25s,box-shadow .25s,transform .15s}
+.ttabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ttabs span{white-space:nowrap;position:relative;padding-bottom:5px}
+.ttabs span::after{content:"";position:absolute;left:50%;bottom:0;width:0;height:2px;border-radius:2px;background:linear-gradient(90deg,#e9d9b0,#c5a46d);transform:translateX(-50%);transition:width .25s}
+.ttabs button.on{color:#163d32}.ttabs button.on span{font-weight:800}.ttabs button.on span::after{width:22px}
+.ttabs button.on i{background:#fff;box-shadow:0 6px 16px #1b3a2d26}
+.ttabs button:active i{transform:scale(.94)}.ttabs button:focus-visible{outline:2px solid #c5a46d;outline-offset:-2px;border-radius:16px}
+@media(prefers-reduced-motion:reduce){.ttabs{scroll-behavior:auto}.ttabs i,.ttabs span::after{transition:none}}
+.ttw{max-width:720px;margin:0 auto;padding:0 16px}@media(min-width:760px){.ttw{padding:0 20px}}
+.ttw .ttabs{margin-top:2px}

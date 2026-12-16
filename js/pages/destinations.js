@@ -18,21 +18,37 @@
    
    /* card for the View all page: no like/comment icons, name on ONE line (cut with ... when too long; the full name shows on the destination page) */
    /* ---- distance from the visitor to a destination: coordinates come from its Google Maps link (short share links are resolved once by the Worker and remembered) ---- */
-   let DXY = {}; try { DXY = JSON.parse(localStorage.getItem('vy_dxy') || '{}') || {}; } catch (e) { DXY = {}; }
+   let DXY = {}; try { DXY = JSON.parse(localStorage.getItem('vy_dxy') || '{}') || {}; Object.keys(DXY).forEach(k => { if (!Array.isArray(DXY[k])) delete DXY[k]; }); } catch (e) { DXY = {}; }   // only found coordinates are remembered; a miss is retried next visit
+   const DXF = new Set();   // links that failed in this visit
    const dxyLocal = u => { let s = String(u || ''); try { s = decodeURIComponent(s); } catch (e) {} const n = (a, b) => { a = +a; b = +b; return Math.abs(a) <= 90 && Math.abs(b) <= 180 && (a || b) ? [a, b] : null; };
      let m = /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/.exec(s) || /[?&](?:q|ll|query|destination|center|daddr)=(-?\d+(?:\.\d+)?)[,+ ]\s*(-?\d+(?:\.\d+)?)/.exec(s) || /\/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/.exec(s) || /\/place\/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/.exec(s);
      return m ? n(m[1], m[2]) : null; };
-   const dxyOf = d => dxyLocal(d.link) || (DXY[d.link] && DXY[d.link] !== 'x' ? DXY[d.link] : null);
+   const dxyOf = d => d.lat != null && d.lng != null ? [d.lat, d.lng] : dxyLocal(d.link) || (DXY[d.link] || null);   // exact spot given by the owner/admin first, then the maps link, then a name search (marked ~)
+   const dxyApprox = d => !(d.lat != null && d.lng != null) && !dxyLocal(d.link);
    const dKm = k => k < 1 ? Math.max(1, Math.round(k * 10) * 100) + ' m' : (k < 10 ? (Math.round(k * 10) / 10) : Math.round(k)) + ' km';
-   const dgoTxt = d => { const a = LIVEXY, b = dxyOf(d); return 'Go to' + (a && b ? ' ' + dKm(hav(a, b)) : ''); };
+   let DGPS = null, DGW = null;   // DGPS = the visitor's fresh live position, only for the Go to buttons
+   const dgoTxt = d => { const a = DGPS || LIVEXY, b = dxyOf(d); return 'Go to' + (a && b ? ' ' + (dxyApprox(d) ? '~' : '') + dKm(hav(a, b)) : ''); };
    const deCardV = d => `<div class="dcv"><div class="dest" role="link" tabindex="0" style='background-image:${shade},${bgUrl(d.photos[0])}' onclick="placeGoDest('${d.id}')" onkeydown="if(event.key==='Enter')placeGoDest('${d.id}')"></div><div class="dcr"><span class="dnm" onclick="placeGoDest('${d.id}')">${esc(d.name || d.city)}</span><button type="button" class="dgo" data-gid="${d.id}" onclick="dGo(event,'${d.id}')">${esc(dgoTxt(d))}</button></div></div>`;
    function dGo(e, id) { e.stopPropagation(); const d = S.dests.find(x => x.id === id); if (d && /^https:\/\//.test(d.link || '')) window.open(d.link, '_blank', 'noopener'); }
    function dgoFill() {
-     const upd = () => $$('#alldest .dgo').forEach(b => { const d = S.dests.find(x => x.id === b.dataset.gid); if (d) b.textContent = dgoTxt(d); });
-     if (!LIVEXY && navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { LIVEXY = [p.coords.latitude, p.coords.longitude]; upd(); }, () => {}, { maximumAge: 6e5, timeout: 8000 });
-     const todo = [...new Set(S.dests.filter(d => $('#alldest .dgo[data-gid="' + d.id + '"]') && !dxyOf(d) && DXY[d.link] !== 'x' && /^https:\/\//.test(d.link || '')).map(d => d.link))], base = (window.VAYOW_CONFIG || {}).API_BASE;
+     const upd = () => {
+       $$('#alldest .dgo').forEach(b => { const d = S.dests.find(x => x.id === b.dataset.gid); if (d) b.textContent = dgoTxt(d); });
+       /* nearest first, farthest last; destinations whose distance is not known yet stay at the end in their usual order */
+       const g = $('#alldest .vagrid'), a = DGPS || LIVEXY; if (!g || !a) return;
+       const cs = [...g.children]; cs.forEach((c, i) => { if (c.dataset.o == null) c.dataset.o = i; });
+       const km = c => { const d = S.dests.find(x => x.id === c.querySelector('.dgo')?.dataset.gid), b = d && dxyOf(d); return b ? hav(a, b) : Infinity; };
+       const key = new Map(cs.map(c => [c, km(c)])), sorted = [...cs].sort((x, y) => key.get(x) === key.get(y) ? x.dataset.o - y.dataset.o : key.get(x) - key.get(y));
+       if (sorted.some((c, i) => c !== cs[i])) sorted.forEach(c => g.appendChild(c));
+     };
+     if (navigator.geolocation) {   // a FRESH, accurate fix every time the page opens (not the cached one), then follow the visitor while the page stays open
+       const ok = p => { DGPS = [p.coords.latitude, p.coords.longitude]; upd(); };
+       navigator.geolocation.getCurrentPosition(ok, () => {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 25000 });
+       if (DGW != null) navigator.geolocation.clearWatch(DGW);
+       DGW = navigator.geolocation.watchPosition(p => { if (!$('#alldest.on')) { navigator.geolocation.clearWatch(DGW); DGW = null; return; } ok(p); }, () => {}, { enableHighAccuracy: true, maximumAge: 15000, timeout: 30000 });
+     }
+     const hint = {}, todo = [...new Set(S.dests.filter(d => $('#alldest .dgo[data-gid="' + d.id + '"]') && !dxyOf(d) && !DXF.has(d.link) && /^https:\/\//.test(d.link || '')).map(d => (hint[d.link] = [d.name, d.town, d.city, d.state].filter(Boolean).join(', '), d.link)))], base = (window.VAYOW_CONFIG || {}).API_BASE;
      if (!todo.length || !base) return;
-     let i = 0; const next = async () => { while (i < todo.length) { const u = todo[i++]; try { const r = await fetch(base + '/v1/geo/resolve?u=' + encodeURIComponent(u)); if (r.ok) { const j = await r.json(); DXY[u] = [j.lat, j.lng]; } else if (r.status === 404 || r.status === 400) DXY[u] = 'x'; } catch (e) {} } };
+     let i = 0; const next = async () => { while (i < todo.length) { const u = todo[i++]; try { const r = await fetch(base + '/v1/geo/resolve?u=' + encodeURIComponent(u) + '&n=' + encodeURIComponent(hint[u] || '')); if (r.ok) { const j = await r.json(); DXY[u] = [j.lat, j.lng, 1]; } else DXF.add(u); } catch (e) { DXF.add(u); } } };
      Promise.all([next(), next(), next()]).then(() => { try { localStorage.setItem('vy_dxy', JSON.stringify(DXY)); } catch (e) {} upd(); });
    }
    
@@ -148,6 +164,7 @@
    <div class="two" style="margin-top:12px">${fld('dtw', 'Town', '', 'text', 'e.g. Panchayath')}${fld('dsr', 'Street', '', 'text', 'e.g. Cliff Road')}</div>
    <div style="margin-top:12px">${fld('dlm', 'Landmark (optional)', '', 'text', 'e.g. Near the lighthouse')}</div>
    <div style="margin-top:12px">${fld('dmp', 'Google Maps link', '', 'url', 'Paste the share link from Google Maps')}</div>
+   <div style="margin-top:12px">${fld('dxy', 'Exact spot (optional, makes "Go to km" accurate)', '', 'text', 'e.g. 11.6854, 76.1320', 'inputmode="decimal" maxlength="60"')}<p class="sub" style="margin:4px 0 0;font-size:.78rem">In Google Maps press and hold the spot, then tap the numbers at the top to copy, and paste here.</p></div>
    <div style="margin-top:12px"><p class="sub" style="margin:0 0 4px"><b>Video links</b> \u00b7 optional. YouTube, Instagram (post/reel) or Facebook. They come after the photos and play on the destination page.</p><div id="dvw"></div><div class="err" id="e_dvd"></div><button type="button" class="btn o sm" id="dvadd">+ Add more link</button></div>
    <div style="margin-top:12px"><label>Type of location<select id="dty"><option value="">Select type</option>${destTypes().map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}<option value="${NEWTYPE}">+ Create new type…</option></select></label><div class="err" id="e_dty"></div>
    <div id="dtnw" hidden style="margin-top:8px"><label>New type name<input id="dtn" maxlength="40" placeholder="e.g. Tea estate, Houseboat point" autocomplete="off"></label><div class="err" id="e_dtn"></div></div></div>
@@ -177,6 +194,7 @@
        if (v('dtw').length < 2) E.dtw = 'Enter the town'; else if (v('dtw').length > 60) E.dtw = 'Max 60 characters';
        if (v('dsr').length < 2) E.dsr = 'Enter the street'; else if (v('dsr').length > 100) E.dsr = 'Max 100 characters';
        if (v('dlm') && (v('dlm').length < 2 || v('dlm').length > 80)) E.dlm = 'Use 2 to 80 characters';
+       if (v('dxy') && !xyParse(v('dxy'))) E.dxy = 'Use the format 11.6854, 76.1320';
        if (!MAPS_OK.test(v('dmp'))) E.dmp = 'Paste a Google Maps link (google.com/maps or maps.app.goo.gl)';
        if (DV.get().some(x => !videoEmbed(x))) E.dvd = 'Use a full YouTube, Instagram (post/reel) or Facebook video link';
        const isNew = v('dty') === NEWTYPE, tname = isNew ? v('dtn').replace(/\s+/g, ' ') : v('dty');
@@ -189,7 +207,7 @@
        try {
          const loc = `${v('dsr')}, ${v('dtw')}` + (v('dlm') ? ` (near ${v('dlm')})` : '');
          await API.submitDestination({ name: v('dnm'), place_id: pl.id, state: pl.state, city: pl.city, type: tname, location: loc, town: v('dtw'), street: v('dsr'), landmark: v('dlm'),
-           maps_link: v('dmp'), video_url: DV.get()[0] || '', videos: DV.get(), description: v('dde'), tagline: v('dtg'), photos: ph.filter(Boolean) });
+           maps_link: v('dmp'), lat: (xyParse(v('dxy')) || [])[0] ?? null, lng: (xyParse(v('dxy')) || [])[1] ?? null, video_url: DV.get()[0] || '', videos: DV.get(), description: v('dde'), tagline: v('dtg'), photos: ph.filter(Boolean) });
          await btnDone(b, 'Submitted');
          destThanks();
        } catch (err) { btnFail(b, 'Submit destination'); toast(err.message || 'Could not send. Please try again.'); }

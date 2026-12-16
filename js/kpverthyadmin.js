@@ -334,6 +334,7 @@
    <div class="two" style="margin-top:12px">${fld('dtw', 'Town', d.town || '', 'text', 'e.g. Panchayath')}${fld('dsr', 'Street', d.street || '', 'text', 'e.g. Cliff Road')}</div>
    <div style="margin-top:12px">${fld('dlm', 'Landmark (optional)', d.landmark || '', 'text', 'e.g. Near the lighthouse')}</div>
    <div style="margin-top:12px">${fld('dmp', 'Google Maps link', d.maps_link || '', 'url', 'https://maps.app.goo.gl/...')}</div>
+   <div style="margin-top:12px">${fld('dxy', 'Exact spot (lat, lng) · for the "Go to km" button', d.lat != null && d.lng != null ? d.lat + ', ' + d.lng : '', 'text', 'e.g. 11.6854, 76.1320', 'inputmode="decimal" maxlength="60"')}<p class="sub" style="margin:4px 0 0;font-size:.78rem">Google Maps: press and hold the spot, tap the numbers at the top to copy. Empty = the site guesses from the name (shown with ~).</p></div>
    <div style="margin-top:12px"><p class="sub" style="margin:0 0 4px"><b>Video links</b> · optional, up to 5. YouTube, Instagram (post/reel) or Facebook.</p><div id="dvw"></div><div class="err" id="e_dvd"></div><button type="button" class="btn o sm" id="dvadd">+ Add more link</button></div>
    <div style="margin-top:12px">${fld('dty', 'Type of location', d.type || '', 'text', 'e.g. Beach', 'list="dtl" maxlength="40"')}<datalist id="dtl">${types.map(t => `<option value="${esc(t)}">`).join('')}</datalist></div>
    <label style="margin-top:12px">Short heading (optional)<input id="dtg" maxlength="80" value="${esc(d.tagline || '')}" placeholder="A short line that sums it up"></label><div class="err" id="e_dtg"></div><label style="margin-top:12px">Description (optional)<textarea id="dde" rows="3" maxlength="600">${esc(d.description || '')}</textarea></label>
@@ -352,6 +353,7 @@
        if (v('dsr') && (v('dsr').length < 2 || v('dsr').length > 100)) E.dsr = 'Use 2 to 100 characters';
        if (v('dlm') && (v('dlm').length < 2 || v('dlm').length > 80)) E.dlm = 'Use 2 to 80 characters';
        if (!MAPS_OK.test(v('dmp'))) E.dmp = 'Paste a Google Maps link (google.com/maps or maps.app.goo.gl)';
+       if (v('dxy') && !xyParse(v('dxy'))) E.dxy = 'Use the format 11.6854, 76.1320';
        if (DV.get().some(x => !videoEmbed(x))) E.dvd = 'Use a full YouTube, Instagram (post/reel) or Facebook video link';
        if (v('dty').length < 2 || v('dty').length > 40) E.dty = 'Type must be 2 to 40 characters';
        if (Object.keys(E).length) { for (const k in E) $('#e_' + k).textContent = E[k]; return; }
@@ -361,7 +363,7 @@
          for (let i = 0; i < 3; i++) { const x = ph[i]; if (!x) continue; urls.push(x.startsWith('data:') ? await CLOUD.uploadPhoto(x, 'destination', SB) : x); }
          const loc = [v('dsr'), v('dtw')].filter(Boolean).join(', ') + (v('dlm') ? ` (near ${v('dlm')})` : '');
          const row = { name: v('dnm'), place_id: pl.id, state: pl.state, city: pl.city, type: v('dty'), location: loc.length >= 3 ? loc : (d.location || pl.city), town: v('dtw') || null, street: v('dsr') || null, landmark: v('dlm') || null,
-           maps_link: v('dmp'), photo: urls[0], photos: urls, video_url: DV.get()[0] || null, video_links: DV.get(), description: v('dde'), tagline: v('dtg') || null };
+           maps_link: v('dmp'), lat: (xyParse(v('dxy')) || [])[0] ?? null, lng: (xyParse(v('dxy')) || [])[1] ?? null, photo: urls[0], photos: urls, video_url: DV.get()[0] || null, video_links: DV.get(), description: v('dde'), tagline: v('dtg') || null };
          const { error } = await SB.from('destinations').update(row).eq('id', id);
          if (error) throw error;
          dlg.close(); await loadAll(); render(); toast('Destination updated');

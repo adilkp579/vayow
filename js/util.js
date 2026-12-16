@@ -114,3 +114,11 @@ const seoClip=(t,n)=>{t=(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.s
 window.addEventListener('message',e=>{if(!/^https:\/\/(www\.)?(instagram|facebook)\.com$/.test(e.origin))return;let d=e.data;try{if(typeof d==='string')d=JSON.parse(d)}catch(x){return}
 const h=d&&d.type==='MEASURE'&&d.details&&+d.details.height;if(!h||h<100)return;
 document.querySelectorAll('iframe').forEach(f=>{if(f.contentWindow===e.source){f.style.height=Math.min(h,1100)+'px';f.parentElement.classList.add('vfit')}})});
+
+/* "11.6854, 76.1320" (what Google Maps copies when you press and hold a spot) or a Google Maps address with coordinates -> [lat, lng] or null */
+function xyParse(t) {
+  let s = String(t || '').trim(); if (!s) return null; try { s = decodeURIComponent(s); } catch (e) {}
+  const m = /^(-?\d{1,2}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)$/.exec(s) || /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/.exec(s) || /[?&](?:q|ll|query|destination|center|daddr)=(-?\d+(?:\.\d+)?)[,+ ]\s*(-?\d+(?:\.\d+)?)/.exec(s) || /\/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/.exec(s);
+  if (!m) return null; const a = +m[1], b = +m[2];
+  return Math.abs(a) <= 90 && Math.abs(b) <= 180 && (a || b) ? [a, b] : null;
+}
