@@ -1496,32 +1496,40 @@ body.sbin .sbar .hsr input{font-size:.8rem;font-weight:700}
 @media(max-width:759px){#alldest .vagrid{padding:0 2px;gap:8px}#alldest .dcr{gap:6px}}
 @media(min-width:760px){#alldest .wrap{max-width:1400px;padding:0 14px}#alldest .vagrid{gap:14px}}
 
-/* ===== Ticket / room options: one smooth row of buttons ===== */
-.opts{position:relative;margin:0 -2px}
-.optrow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;padding:4px 2px 8px;scrollbar-width:none;overscroll-behavior-x:contain}
-.optrow::-webkit-scrollbar{display:none}
-.opt{flex:0 0 auto;scroll-snap-align:center;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:112px;max-width:70vw;padding:10px 16px;border-radius:18px;border:1px solid #163d3233;background:#ffffffb3;color:#163d32;font-family:Manrope,system-ui,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);box-shadow:inset 0 1px 0 #fff;transition:background .25s,color .25s,border-color .25s,transform .15s,box-shadow .25s}
-.opt b{font-size:.92rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.opt span{font-size:.8rem;opacity:.75;white-space:nowrap}
-.opt:active{transform:scale(.97)}.opt:focus-visible{outline:2px solid #c5a46d;outline-offset:2px}
-.opt.on{background:linear-gradient(135deg,#163d32,#1f5444);color:#fff;border-color:#163d32;box-shadow:0 6px 18px #163d3240}
-.opt.on span{opacity:.9;color:#e9d9b0}
 #sidep.flip{animation:optflip .3s ease}
 @keyframes optflip{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.optrow{scroll-behavior:auto}#sidep.flip{animation:none}.opt{transition:none}}
 .dp>div,.opts{min-width:0;max-width:100%}.opts{overflow:hidden}
 
-/* ===== Stay type bar (Find your stay): icon over one-line name, like the search tabs ===== */
-.ttabs{display:flex;gap:2px;margin-top:8px;padding:8px 6px 6px;border-radius:24px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-x:contain;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);border:1px solid rgba(255,255,255,.75);box-shadow:0 10px 30px #1b3a2d1f,inset 0 1px 0 rgba(255,255,255,.9)}
-.ttabs::-webkit-scrollbar{display:none}
-.ttabs button{flex:1 0 auto;min-width:68px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 8px 4px;background:none;border:0;cursor:pointer;color:#163d32b3;font:600 .78rem Manrope,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-.ttabs i{width:46px;height:40px;border-radius:99px;display:grid;place-items:center;transition:background .25s,box-shadow .25s,transform .15s}
-.ttabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.ttabs span{white-space:nowrap;position:relative;padding-bottom:5px}
-.ttabs span::after{content:"";position:absolute;left:50%;bottom:0;width:0;height:2px;border-radius:2px;background:linear-gradient(90deg,#e9d9b0,#c5a46d);transform:translateX(-50%);transition:width .25s}
-.ttabs button.on{color:#163d32}.ttabs button.on span{font-weight:800}.ttabs button.on span::after{width:22px}
-.ttabs button.on i{background:#fff;box-shadow:0 6px 16px #1b3a2d26}
-.ttabs button:active i{transform:scale(.94)}.ttabs button:focus-visible{outline:2px solid #c5a46d;outline-offset:-2px;border-radius:16px}
-@media(prefers-reduced-motion:reduce){.ttabs{scroll-behavior:auto}.ttabs i,.ttabs span::after{transition:none}}
-.ttw{max-width:720px;margin:0 auto;padding:0 16px}@media(min-width:760px){.ttw{padding:0 20px}}
-.ttw .ttabs{margin-top:2px}
+/* ===== Find your stay: ONE glass card = search + stay-type navbar (the same glass pill navbar as My bookings) ===== */
+.sbx{padding:8px 0;margin-bottom:6px}
+.sbx .wrap{max-width:720px}
+@media(max-width:759px){.sbx{padding:6px 4px}.sbx .wrap{padding:0 12px}}
+.sbx .sbw{position:relative}
+.sbc{padding:10px;border-radius:30px;background:linear-gradient(160deg,rgba(255,255,255,.66),rgba(255,255,255,.3));-webkit-backdrop-filter:blur(24px) saturate(165%);backdrop-filter:blur(24px) saturate(165%);border:1.5px solid rgba(255,255,255,.8);box-shadow:0 18px 44px rgba(27,58,45,.18),0 2px 6px rgba(27,58,45,.07),inset 0 1.5px 0 rgba(255,255,255,.95)}
+.sbx .hsr{background:#fff;border:1px solid rgba(22,61,50,.06);box-shadow:0 4px 14px rgba(27,58,45,.08),inset 0 1px 0 #fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+.sbx .hsr input{color:#1d2823}.sbx .hsr input::placeholder{color:rgba(40,52,46,.55)}.sbx .hsr svg{stroke:#33403a}
+.sbx .hfl{background:#f2f6f3;border:1px solid rgba(22,61,50,.08)}.sbx .hsr .vr{background:rgba(51,64,58,.16)}
+.sbx .hfp{position:absolute;left:0;right:0;top:calc(100% + 8px);max-height:min(68vh,520px);overflow-y:auto;margin:0;z-index:60;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1px solid rgba(255,255,255,.85);box-shadow:0 18px 44px #1b3a2d33}
+.sbc .ttabs{width:100%;max-width:none;margin:10px 0 0;padding:5px;border-radius:24px;background:rgba(22,61,50,.07);scroll-snap-type:none}
+.sbc .ttabs::before,.sbc .ttabs::after{content:none;display:none}
+.sbc .ttabs button{flex:1 0 auto;min-width:54px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 7px 7px;border-radius:19px;font-size:.74rem;font-weight:700;color:#6b726d}
+.sbc .ttabs .ti{border-radius:19px;top:5px;bottom:5px;background:rgba(255,255,255,.95);box-shadow:0 4px 12px rgba(27,58,45,.14)}
+.ttabs button i{display:grid;place-items:center;width:24px;height:24px}
+.ttabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ttabs button span{white-space:nowrap}
+.sbc .ttabs button.on{color:#163d32}.sbc .ttabs button.on span{font-weight:800}
+.ttabs button:focus-visible{outline:2px solid #c5a46d;outline-offset:-2px}
+
+/* Ticket / room options = the same glass navbar as My bookings */
+.tabs.optnav{width:100%;max-width:none;margin:2px 0 14px;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none}
+.tabs.optnav::-webkit-scrollbar{display:none}
+.tabs.optnav button{flex:1 0 auto;max-width:60vw;overflow:hidden;text-overflow:ellipsis}
+.dp>div{min-width:0}
+/* Find your stay: no second box around the type icons, they sit straight on the card */
+.sbc .ttabs{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;margin:8px 0 0}
+.sbc .ttabs .ti{top:0;bottom:0;background:rgba(255,255,255,.9);box-shadow:0 6px 16px rgba(27,58,45,.14)}
+.sbc .ttabs button{padding:9px 6px 8px}
+
+.tabs.dpnav{width:100%;max-width:none;margin:6px 0 4px}.tabs.dpnav button{flex:1 1 0;font-size:.86rem;padding:10px 8px;white-space:normal;line-height:1.2;text-align:center}
+#dpan2[hidden],#dpan1[hidden]{display:none}

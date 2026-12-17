@@ -164,7 +164,7 @@
    <div class="two" style="margin-top:12px">${fld('dtw', 'Town', '', 'text', 'e.g. Panchayath')}${fld('dsr', 'Street', '', 'text', 'e.g. Cliff Road')}</div>
    <div style="margin-top:12px">${fld('dlm', 'Landmark (optional)', '', 'text', 'e.g. Near the lighthouse')}</div>
    <div style="margin-top:12px">${fld('dmp', 'Google Maps link', '', 'url', 'Paste the share link from Google Maps')}</div>
-   <div style="margin-top:12px">${fld('dxy', 'Exact spot (optional, makes "Go to km" accurate)', '', 'text', 'e.g. 11.6854, 76.1320', 'inputmode="decimal" maxlength="60"')}<p class="sub" style="margin:4px 0 0;font-size:.78rem">In Google Maps press and hold the spot, then tap the numbers at the top to copy, and paste here.</p></div>
+   ${xyFields('', '', 'Exact spot, makes the "Go to km" button accurate. In Google Maps press and hold the spot, the two numbers appear at the top.')}
    <div style="margin-top:12px"><p class="sub" style="margin:0 0 4px"><b>Video links</b> \u00b7 optional. YouTube, Instagram (post/reel) or Facebook. They come after the photos and play on the destination page.</p><div id="dvw"></div><div class="err" id="e_dvd"></div><button type="button" class="btn o sm" id="dvadd">+ Add more link</button></div>
    <div style="margin-top:12px"><label>Type of location<select id="dty"><option value="">Select type</option>${destTypes().map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}<option value="${NEWTYPE}">+ Create new type…</option></select></label><div class="err" id="e_dty"></div>
    <div id="dtnw" hidden style="margin-top:8px"><label>New type name<input id="dtn" maxlength="40" placeholder="e.g. Tea estate, Houseboat point" autocomplete="off"></label><div class="err" id="e_dtn"></div></div></div>
@@ -194,7 +194,7 @@
        if (v('dtw').length < 2) E.dtw = 'Enter the town'; else if (v('dtw').length > 60) E.dtw = 'Max 60 characters';
        if (v('dsr').length < 2) E.dsr = 'Enter the street'; else if (v('dsr').length > 100) E.dsr = 'Max 100 characters';
        if (v('dlm') && (v('dlm').length < 2 || v('dlm').length > 80)) E.dlm = 'Use 2 to 80 characters';
-       if (v('dxy') && !xyParse(v('dxy'))) E.dxy = 'Use the format 11.6854, 76.1320';
+       const XY = xyRead(v('dla'), v('dlo')); if (XY.err) Object.assign(E, XY.err);
        if (!MAPS_OK.test(v('dmp'))) E.dmp = 'Paste a Google Maps link (google.com/maps or maps.app.goo.gl)';
        if (DV.get().some(x => !videoEmbed(x))) E.dvd = 'Use a full YouTube, Instagram (post/reel) or Facebook video link';
        const isNew = v('dty') === NEWTYPE, tname = isNew ? v('dtn').replace(/\s+/g, ' ') : v('dty');
@@ -207,7 +207,7 @@
        try {
          const loc = `${v('dsr')}, ${v('dtw')}` + (v('dlm') ? ` (near ${v('dlm')})` : '');
          await API.submitDestination({ name: v('dnm'), place_id: pl.id, state: pl.state, city: pl.city, type: tname, location: loc, town: v('dtw'), street: v('dsr'), landmark: v('dlm'),
-           maps_link: v('dmp'), lat: (xyParse(v('dxy')) || [])[0] ?? null, lng: (xyParse(v('dxy')) || [])[1] ?? null, video_url: DV.get()[0] || '', videos: DV.get(), description: v('dde'), tagline: v('dtg'), photos: ph.filter(Boolean) });
+           maps_link: v('dmp'), lat: XY.lat, lng: XY.lng, video_url: DV.get()[0] || '', videos: DV.get(), description: v('dde'), tagline: v('dtg'), photos: ph.filter(Boolean) });
          await btnDone(b, 'Submitted');
          destThanks();
        } catch (err) { btnFail(b, 'Submit destination'); toast(err.message || 'Could not send. Please try again.'); }

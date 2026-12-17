@@ -7,17 +7,17 @@ const TIC={all:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13
     homestay:'<path d="M4 11.5 12 5l8 6.5V20H4z"/><path d="M12 17.200c-2.200-1.5-3.200-2.5-3.200-3.700a1.8 1.8 0 0 1 3.200-1.100 1.8 1.8 0 0 1 3.200 1.100c0 1.200-1 2.200-3.200 3.700z"/>',
     bed:'<path d="M3 18V7"/><path d="M3 14h18v4"/><path d="M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.6"/>'};
     const tIcon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${TIC[String(n).toLowerCase().replace(/[^a-z]/g,'')]||TIC.bed}</svg>`;
-    const typeTabs=cur=>`<div class="ttabs" id="ttabs" role="tablist" aria-label="Stay type">${['',...TYPES].map(v=>`<button type="button" role="tab" data-v="${esc(v)}" class="${cur===v?'on':''}" aria-selected="${cur===v}"><i>${v?tIcon(v):`<svg viewBox="0 0 24 24" aria-hidden="true">${TIC.all}</svg>`}</i><span>${esc(v||'All')}</span></button>`).join('')}</div>`;
+    const typeTabs=cur=>`<div class="tabs ttabs" id="ttabs" role="tablist" aria-label="Stay type">${['',...TYPES].map(v=>`<button type="button" role="tab" data-v="${esc(v)}" class="${cur===v?'on':''}" aria-selected="${cur===v}"><i>${v?tIcon(v):`<svg viewBox="0 0 24 24" aria-hidden="true">${TIC.all}</svg>`}</i><span>${esc(v||'All')}</span></button>`).join('')}</div>`;
     function rResorts(){
     $('#resorts').innerHTML=`<section class="htop"><div class="wrap"><h2 class="fh">Find <em>your</em> stay</h2><span class="rule"></span></div></section>
-    <div class="sbar"><div class="wrap sbw"><form class="hsr" id="rsr">${SRCH}<input id="q" placeholder="Search name, city or state" value="${esc(Q.q)}" enterkeyhint="search" autocomplete="off"><span class="vr"></span><button type="button" class="hfl" id="rfl" aria-label="Filters" aria-expanded="false">${FLTR}</button></form>
+    <div class="sbx"><div class="wrap sbw"><div class="sbc"><form class="hsr" id="rsr">${SRCH}<input id="q" placeholder="Search name, city or state" value="${esc(Q.q)}" enterkeyhint="search" autocomplete="off"><span class="vr"></span><button type="button" class="hfl" id="rfl" aria-label="Filters" aria-expanded="false">${FLTR}</button></form>
+    ${typeTabs(Q.type)}</div>
     <div class="hfp" id="rfp" hidden>
     ${locChips('data-k="loc"',Q.all)}
     ${sortSel('sort')}
     ${priceRange('mx','pv',Q.max)}
     ${amenChips('data-k="am"',Q.am)}
     <button type="button" class="btn o sm" id="rreset" style="margin-top:14px">Reset filters</button></div></div></div>
-    <div class="ttw">${typeTabs(Q.type)}</div>
     <section class="hsec" style="padding-top:10px"><div class="wrap"><div id="rg" class="grid"></div></div></section>`;
     $('#sort').value=Q.sort;
     rangeFill($('#mx'),Q.max);
@@ -28,7 +28,7 @@ const TIC={all:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13
      if(g.dataset.k==='am'){Q.am=Q.am.includes(v)?Q.am.filter(x=>x!==v):[...Q.am,v];b.classList.toggle('on')}
      else if(g.dataset.k==='loc'){Q.all=v==='all';$$('button',g).forEach(x=>x.classList.toggle('on',x===b))}
      else{Q.type=v;$$('button',g).forEach(x=>x.classList.toggle('on',x===b))}list()});
-    $('#ttabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;Q.type=b.dataset.v;$$('#ttabs button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});const rw=$('#ttabs');try{rw.scrollTo({left:b.offsetLeft-(rw.clientWidth-b.offsetWidth)/2,behavior:'smooth'})}catch(_){}list()};
+    $('#ttabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;Q.type=b.dataset.v;$$('#ttabs button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});enhanceTabs();list()};
     $('#sort').onchange=e=>{Q.sort=e.target.value;list()};
     $('#mx').oninput=e=>{Q.max=+e.target.value;$('#pv').textContent=money(Q.max);rangeFill($('#mx'),Q.max);list()};
     $('#rreset').onclick=()=>{Q=QDEF();rResorts()};

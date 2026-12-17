@@ -122,3 +122,15 @@ function xyParse(t) {
   if (!m) return null; const a = +m[1], b = +m[2];
   return Math.abs(a) <= 90 && Math.abs(b) <= 180 && (a || b) ? [a, b] : null;
 }
+
+/* Latitude + Longitude fields -> { lat, lng } (both empty = null/null) or { err: {dla, dlo} }; a plain "11.82167" works, "11,82167" too; pasting "lat, lng" into the first box also fills both */
+function xyRead(a, b) {
+  let la = String(a || '').trim(), lo = String(b || '').trim();
+  if (!la && !lo) return { lat: null, lng: null };
+  if (la && !lo) { const p = xyParse(la); if (p) return { lat: p[0], lng: p[1] }; }
+  const num = t => (/^-?\d+(?:[.,]\d+)?$/.test(t) ? +t.replace(',', '.') : NaN), x = num(la), y = num(lo), err = {};
+  if (!la || !(Math.abs(x) <= 90)) err.dla = !la ? 'Enter the latitude too' : 'Latitude is a number between -90 and 90, like 11.82167';
+  if (!lo || !(Math.abs(y) <= 180)) err.dlo = !lo ? 'Enter the longitude too' : 'Longitude is a number between -180 and 180, like 76.0805';
+  return err.dla || err.dlo ? { err } : { lat: x, lng: y };
+}
+const xyFields = (la, lo, hint) => `<div style="margin-top:12px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${fld('dla', 'Latitude (optional)', la == null ? '' : la, 'text', '11.82167', 'inputmode="decimal" maxlength="20"')}${fld('dlo', 'Longitude (optional)', lo == null ? '' : lo, 'text', '76.0805', 'inputmode="decimal" maxlength="20"')}</div><p class="sub" style="margin:4px 0 0;font-size:.78rem">${hint}</p></div>`;
