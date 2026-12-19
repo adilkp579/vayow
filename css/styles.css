@@ -1533,3 +1533,39 @@ body.sbin .sbar .hsr input{font-size:.8rem;font-weight:700}
 
 .tabs.dpnav{width:100%;max-width:none;margin:6px 0 4px}.tabs.dpnav button{flex:1 1 0;font-size:.86rem;padding:10px 8px;white-space:normal;line-height:1.2;text-align:center}
 #dpan2[hidden],#dpan1[hidden]{display:none}
+
+/* ===== Home hero photo: behind welcome text, search bar and the buttons box, cut at the bottom of that box ===== */
+#home{position:relative;isolation:isolate}
+#home .hbgw{position:absolute;top:0;left:0;right:0;height:640px;z-index:-1;overflow:hidden;background:#163d32;pointer-events:none}
+#home .hbgw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:76% 50%}
+#home .hbgw::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.42) 0,rgba(0,0,0,.18) 38%,rgba(0,0,0,0) 62%,rgba(8,30,24,.35) 100%)}
+#home .htop .hi1,#home .htop .hi2{color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.5)}
+#home .htop .hi2 em{background:linear-gradient(100deg,#f1dfae,#ffe9b5 55%,#e9d09a);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
+@media(min-width:760px){#home .hbgw img{object-position:50% 60%}}
+body:has(#home.on) .top .brand{filter:drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 2px rgba(255,255,255,.8))}
+/* ===== Stay filter: destination/date row + submit ===== */
+.fdrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+.fdb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 12px;border:1px solid #ece7da;border-radius:99px;background:#f5f2ea;color:var(--ink);font:600 .88rem Manrope,sans-serif;cursor:pointer;min-width:0}
+.fdb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fdb svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fdb.on{background:#163d32;color:#fff;border-color:#163d32}
+.fdb:active{transform:scale(.98)}
+.fdp{margin:8px 0;padding:10px;border:1px solid #ece7da;border-radius:18px;background:#fbf9f3}
+.fdp .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fdl{max-height:240px;overflow:auto;margin-top:8px}
+.fdl button{display:flex;justify-content:space-between;gap:8px;width:100%;min-height:44px;align-items:center;padding:0 10px;border:0;border-radius:12px;background:none;text-align:left;font:600 .9rem Manrope,sans-serif;color:var(--ink);cursor:pointer}
+.fdl button:hover{background:#f0ece0}
+.fdl small{color:#7a8a82;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fdl .hlb{margin:8px 10px 4px}
+.fdact{display:flex;gap:10px;margin-top:14px}
+.fdact .btn{flex:1;min-height:46px}
+.fdp select{width:100%;margin-top:8px;background:#f5f2ea;border-color:transparent}
+.fdst{display:flex;gap:8px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.fdst button{flex:none;min-height:38px;padding:0 14px;border:1px solid #ece7da;border-radius:99px;background:#fff;font:600 .85rem Manrope,sans-serif;color:var(--ink);cursor:pointer}
+.fdst button.on{background:#163d32;color:#fff;border-color:#163d32}
+
+/* nav icons for Resorts / Activities = the colourful icons of the Home buttons (same 24px size as the other icons) */
+nav svg.ni{width:24px;height:24px;fill:initial;stroke:none;stroke-width:0;flex:none;overflow:visible}
+/* hero photo ends in a soft curve */
+#home .hbgw{border-radius:0 0 30px 30px}
+#home .hbw{margin-bottom:18px}

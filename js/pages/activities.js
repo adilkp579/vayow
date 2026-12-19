@@ -19,7 +19,7 @@ $('#aq').oninput=e=>{AC.q=e.target.value;actList()};
 $('#afl').onclick=toggleFp($('#afl'),$('#afp'));
 $('#ach').onclick=e=>{const b=e.target.closest('button');if(!b)return;AC.cat=b.dataset.v;$$('#ach button').forEach(x=>x.classList.toggle('on',x===b));actList()};
 $('#alc').onclick=e=>{const b=e.target.closest('button');if(!b)return;AC.all=b.dataset.v==='all';$$('#alc button').forEach(x=>x.classList.toggle('on',x===b));actList()};
-$('#amx').oninput=e=>{AC.max=+e.target.value;$('#apv').textContent=money(AC.max);rangeFill($('#amx'),AC.max);actList()};
+$('#amx').oninput=e=>{AC.max=PSTEPS[+e.target.value];$('#apv').textContent=money(AC.max);rangeFill($('#amx'),AC.max);actList()};
 $('#areset').onclick=()=>{AC=ACDEF();rActs()};
 actList()}
 function actCard(a){return lcard(a,'aDetail',actImg(a),esc(a.city),'ticket')}

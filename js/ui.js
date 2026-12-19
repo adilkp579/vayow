@@ -70,4 +70,4 @@ ind.style.transform=`translateX(${to.l}px)`;ind.style.width=to.w+'px';let sl=0;i
 new MutationObserver(()=>{cancelAnimationFrame(tabRaf);tabRaf=requestAnimationFrame(enhanceTabs)}).observe($('main'),{childList:true,subtree:true});
 
 /* Tap outside the sticky search bar to close its filter panel */
-document.addEventListener('click',e=>{if(e.target.closest('.sbar,.sbx,.hbox'))return;$$('.sbar .hfp,.sbx .hfp,.hbox .hfp').forEach(p=>{if(p.hidden)return;p.hidden=true;const b=p.parentElement.querySelector('.hfl');b&&b.setAttribute('aria-expanded','false')})});
+document.addEventListener('click',e=>{if(!e.target.isConnected||e.target.closest('.sbar,.sbx,.hbox'))return;$$('.sbar .hfp,.sbx .hfp,.hbox .hfp').forEach(p=>{if(p.hidden)return;p.hidden=true;const b=p.parentElement.querySelector('.hfl');b&&b.setAttribute('aria-expanded','false')})});

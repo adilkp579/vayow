@@ -65,8 +65,11 @@ $$(root+' .slot input').forEach(inp=>inp.onchange=async()=>{const fs=[...inp.fil
 
 /* ===== Shared search-bar / filter-panel pieces (Home, Resorts, Activities) ===== */
 const toggleFp=(btn,panel)=>()=>{panel.hidden=!panel.hidden;btn.setAttribute('aria-expanded',!panel.hidden)};
-const rangeFill=(el,v)=>el.style.setProperty('--p',((v-2000)/18000*100)+'%');
-const priceRange=(rid,lid,v)=>`<p class="hlb">Max price: <b id="${lid}">${money(v)}</b></p><input type="range" id="${rid}" min="2000" max="20000" step="500" value="${v}" aria-label="Maximum price">`;
+/* price slider: fine steps for the usual prices, bigger steps up to 2 lakh (the slider position is an index into PSTEPS) */
+const PSTEPS=[...Array(9).keys()].map(i=>2000+i*1000).concat([...Array(10).keys()].map(i=>12000+i*2000),[...Array(14).keys()].map(i=>35000+i*5000),[120000,140000,160000,180000,200000]),PMAX=200000;
+const pIdx=v=>{const i=PSTEPS.findIndex(x=>x>=v);return i<0?PSTEPS.length-1:i};
+const rangeFill=(el,v)=>el.style.setProperty('--p',(pIdx(v)/(PSTEPS.length-1)*100)+'%');
+const priceRange=(rid,lid,v)=>`<p class="hlb">Max price: <b id="${lid}">${money(v)}</b></p><input type="range" id="${rid}" min="0" max="${PSTEPS.length-1}" step="1" value="${pIdx(v)}" aria-label="Maximum price">`;
 const sortSel=id=>`<p class="hlb">Sort by</p><select id="${id}"><option value="near">Nearest to me</option><option value="pop">Most popular</option><option value="pl">Price: low to high</option><option value="ph">Price: high to low</option><option value="rt">Top rated</option></select>`;
 /* chip row: list = [[value,label],...], on(value) says which are selected; attrs = data-k="..." or id="..." */
 const chipRow=(attrs,list,on)=>`<div class="hch" ${attrs}>${list.map(([v,l])=>`<button type="button" data-v="${v}" class="${on(v)?'on':''}">${l}</button>`).join('')}</div>`;

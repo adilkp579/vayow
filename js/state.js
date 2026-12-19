@@ -29,7 +29,7 @@ const ruleOf=(kind,cat)=>{const k=s=>String(s||'').trim().toLowerCase(),rows=(S.
 const advOf=(total,rule)=>Math.round(total*(rule.advance_pct/100));
 const calc=(r,room,n,rooms)=>{const rule=ruleOf('stay',r.type),base=rateOf(r,room)*n*(rooms>1?rooms:1),tax=base*(rule.tax_pct/100);return{base,tax,fee:rule.service_fee,rule,total:Math.round(base+tax+rule.service_fee)}};   /* whole rupees: identical to the server's price */
 /* default filter sets for the three search bars */
-const QDEF=()=>({q:'',max:20000,rating:0,type:'',am:[],sort:'near',in:'',out:'',g:2}),HQDEF=()=>({q:'',show:'all',type:'',cat:'',max:20000,sort:'near',am:[]}),ACDEF=()=>({q:'',cat:'',max:20000});
+const QDEF=()=>({q:'',max:200000,rating:0,type:'',am:[],sort:'near',in:'',out:'',g:2,dest:null}),HQDEF=()=>({q:'',show:'all',type:'',cat:'',max:200000,sort:'near',am:[],dest:null,in:'',out:''}),ACDEF=()=>({q:'',cat:'',max:200000});
 /* local calendar date (YYYY-MM-DD), offset by n days. The UTC version is a day behind in India before 5:30 am. */
 const localDate=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const today=()=>new Date().toISOString().slice(0,10);
