@@ -94,7 +94,7 @@ function hBindX(){
 $$('#hfx .hch').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=g.dataset.k,v=b.dataset.v;if(k==='am'){HD.am=HD.am.includes(v)?HD.am.filter(x=>x!==v):[...HD.am,v];b.classList.toggle('on')}else{HD[k]=v;$$('button',g).forEach(x=>x.classList.toggle('on',x===b))}0});
 const so=$('#hsort');so.value=HD.sort;so.onchange=()=>{HD.sort=so.value;0};
 const mx=$('#hmx');rangeFill(mx,HD.max);mx.oninput=()=>{HD.max=PSTEPS[+mx.value];$('#hpv').textContent=money(HD.max);rangeFill(mx,HD.max);0}}
-function hBind(){const rt=$('.hrec-t');if(rt){const ds=$$('.hrd i');rt.onscroll=()=>{const i=Math.round(rt.scrollLeft/rt.clientWidth);ds.forEach((d,j)=>d.classList.toggle('a',j===i))}}
+function hBind(){const rt=$('.hrec-t');if(rt){const ds=$$('.hrd i'),hb=$('.hbox'),imgs=recList().map(({k,r})=>recImg(k,r)),pic=i=>{if(hb&&imgs[i])hb.style.setProperty('--rimg',imgs[i])};pic(0);rt.onscroll=()=>{const i=Math.round(rt.scrollLeft/rt.clientWidth);ds.forEach((d,j)=>d.classList.toggle('a',j===i));pic(i)}}
 const q=$('#hq');q.value=HQ.q;q.oninput=e=>{HQ.q=e.target.value;hFilter()};
 $('#hsr').onsubmit=e=>{e.preventDefault();q.blur();hFilter()};
 const fb=$('.hfl');fb.onclick=toggleFp(fb,$('#hfp'));
