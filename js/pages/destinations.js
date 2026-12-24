@@ -66,6 +66,26 @@ ${list.length ? `<div class="vagrid">${list.map(deCardV).join('')}</div>` : `<di
   dgoFill();
 }
 
+/* Home "Popular destinations": after the state + district cards, the destination cards go nearest first, farthest last (same order as View all) */
+let DSG = null;
+function dsecSort() {
+  const g = $('#dsec .grid'); if (!g) return;
+  const cs = [...g.querySelectorAll('.dest[data-did]')]; if (cs.length < 2) return;
+  cs.forEach((c, i) => { if (c.dataset.o == null) c.dataset.o = i; });
+  const upd = () => {
+    const a = DGPS || DSG || LIVEXY; if (!a || !g.isConnected) return;
+    const km = c => { const d = S.dests.find(x => x.id === c.dataset.did), b = d && dxyOf(d); return b ? hav(a, b) : Infinity; };
+    const key = new Map(cs.map(c => [c, km(c)])), sorted = [...cs].sort((x, y) => key.get(x) === key.get(y) ? x.dataset.o - y.dataset.o : key.get(x) - key.get(y));
+    if (sorted.some((c, i) => c !== g.querySelectorAll('.dest[data-did]')[i])) sorted.forEach(c => g.appendChild(c));
+  };
+  upd();
+  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { DSG = [p.coords.latitude, p.coords.longitude]; upd(); }, () => {}, { enableHighAccuracy: true, maximumAge: 60000, timeout: 20000 });
+  const base = (window.VAYOW_CONFIG || {}).API_BASE, hint = {};
+  const todo = [...new Set(cs.map(c => S.dests.find(x => x.id === c.dataset.did)).filter(d => d && !dxyOf(d) && !DXF.has(d.link) && /^https:\/\//.test(d.link || '')).map(d => (hint[d.link] = [d.name, d.town, d.city, d.state].filter(Boolean).join(', '), d.link)))];
+  if (!todo.length || !base) return;
+  let i = 0; const next = async () => { while (i < todo.length) { const u = todo[i++]; try { const r = await fetch(base + '/v1/geo/resolve?u=' + encodeURIComponent(u) + '&n=' + encodeURIComponent(hint[u] || '')); if (r.ok) { const j = await r.json(); DXY[u] = [j.lat, j.lng, 1]; } else DXF.add(u); } catch (e) { DXF.add(u); } } };
+  Promise.all([next(), next(), next()]).then(() => { try { localStorage.setItem('vy_dxy', JSON.stringify(DXY)); } catch (e) {} upd(); });
+}
 function dsecHtml() {
   const L = curLoc(), states = statesList();
   if (!states.length) return '<div class="empty">No states or districts have been added yet.</div>';
@@ -148,7 +168,7 @@ function famHtml() {
   if (!F.length) return '';
   return `<h3 class="pch" style="margin-top:22px">Famous destinations <span class="sub">${F.length}</span></h3><div class="grid hs famrow">${F.map(f => `<div class="dest fam" role="link" tabindex="0" style='background-image:${shade},${bgUrl(f.photo)}' onclick="famOpen('${f.id}')" onkeydown="if(event.key==='Enter')famOpen('${f.id}')"><span>${esc(f.title)}${f.sub ? `<small>${esc(f.sub)}</small>` : ''}</span></div>`).join('')}</div>`;
 }
-function pickState(i) { HST = statesList()[i]; const el = $('#dsec'); if (el) el.innerHTML = dsecHtml(); }
+function pickState(i) { HST = statesList()[i]; const el = $('#dsec'); if (el) { el.innerHTML = dsecHtml(); dsecSort(); } }
 
 function destForm() {
   CLOUD.warm();   // start the bot check now, so Submit is quick

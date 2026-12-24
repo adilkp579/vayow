@@ -28,8 +28,9 @@ $('.fdst',R).innerHTML=t?'':sts.map(x=>`<button type="button" data-s="${esc(x)}"
 const Pl=inC.filter(p=>t?`${p.city} ${p.state}`.toLowerCase().includes(t):p.state===FP.s).sort((a,b)=>a.city.localeCompare(b.city));
 const ids=new Set(Pl.map(p=>p.id));
 const Ds=(S.dests||[]).filter(d=>t?`${d.name} ${d.town||''} ${d.city||''}`.toLowerCase().includes(t):ids.has(d.place_id));
+const tw=new Map();if(t){[...(typeof all==='function'?all():[]),...(typeof allActs==='function'?allActs():[]),...(S.dests||[])].forEach(x=>{const n=String(x.town||'').trim();if(n&&n.toLowerCase().includes(t)){const k=areaKey(x);if(!tw.has(k))tw.set(k,{n,sub:[x.city,x.state].filter(Boolean).join(', ')})}})}
 const row=(k,id,l,sub)=>`<button type="button" data-k="${k}" data-id="${esc(id)}">${esc(l)}<small>${esc(sub||'')}</small></button>`;
-$('.fdl',R).innerHTML=(D.dest?'<button type="button" data-k="none"><b>Any destination</b></button>':'')+(Pl.length?'<p class="hlb">Districts</p>'+Pl.map(p=>row('place',p.id,p.city,t?p.state:'')).join(''):'')+(Ds.length?'<p class="hlb">Destinations</p>'+Ds.map(d=>row('dest',d.id,d.name,[d.town,d.city].filter(Boolean).join(', '))).join(''):'')||'<p class="hlb">Nothing found</p>'}
+$('.fdl',R).innerHTML=(D.dest?'<button type="button" data-k="none"><b>Any destination</b></button>':'')+(Pl.length?'<p class="hlb">Districts</p>'+Pl.map(p=>row('place',p.id,p.city,t?p.state:'')).join(''):'')+(tw.size?'<p class="hlb">Panchayats / places</p>'+[...tw].slice(0,40).map(([k,v])=>row('town',k,v.n,v.sub)).join(''):'')+(Ds.length?'<p class="hlb">Destinations</p>'+Ds.map(d=>row('dest',d.id,d.name,[d.town,d.city].filter(Boolean).join(', '))).join(''):'')||'<p class="hlb">Nothing found</p>'}
 function fdBind(R,D){const op=w=>{const o=$(w==='d'?'.fddp':'.fdtp',R),c=$(w==='d'?'.fdtp':'.fddp',R);c.hidden=true;o.hidden=!o.hidden;if(!o.hidden&&w==='d'){fdList(R,D,1);$('.fdq',R).focus()}};
 $('.fdd',R).onclick=()=>op('d');$('.fdt',R).onclick=()=>op('t');
 $('.fdq',R).oninput=()=>fdList(R,D);
@@ -49,7 +50,7 @@ async function avFree(L,D){if(!D||(!D.dest&&!D.in))return L;
  for(;d<e&&days.length<60;d=new Date(d.getTime()+864e5))days.push(d.toISOString().slice(0,10));
  const ok=await Promise.all(L.map(async r=>{try{const v=await avTaken(r),cap=Math.max(1,r.daily||1);return days.every(x=>!v.t.has(x)&&(v.u[x]||0)<cap)}catch(_){return true}}));
  return L.filter((_,i)=>ok[i])}
-function destOK(r,x){if(!x)return true;if(x.k==='place')return r.place_id===x.id;const d=(S.dests||[]).find(z=>z.id===x.id);if(!d)return true;return d.town?areaKey(r)===areaKey(d):r.place_id===d.place_id}
+function destOK(r,x){if(!x)return true;if(x.k==='place')return r.place_id===x.id;if(x.k==='town')return areaKey(r)===x.id;const d=(S.dests||[]).find(z=>z.id===x.id);if(!d)return true;return d.town?areaKey(r)===areaKey(d):r.place_id===d.place_id}
 function rResorts(){
 FD=fdFrom();
 $('#resorts').innerHTML=`<section class="htop"><div class="wrap"><h2 class="fh">Find <em>your</em> stay</h2><span class="rule"></span></div></section>

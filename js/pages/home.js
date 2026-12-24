@@ -23,7 +23,7 @@ ${heroHtml(L,stays)}</div></section>
 <section class="hsec" style="padding-top:0"><div class="wrap"><h2>Activities${at}</h2><div class="grid hs">${pickA.length?pickA.map(actCard).join(''):none('No activities here yet.')}</div></div></section>
 <section class="hsec" style="padding-top:0"><div class="wrap"><div class="sech"><h2>Best resorts${at}</h2><div class="sechr"><button class="vall-btn" onclick="resViewAll()">View all</button></div></div><div class="hcs" id="hcs">${hostCards(stays,none)}</div></div></section>
 <section class="hsec" style="padding-top:0"><div class="wrap"><div class="sech"><h2 id="ptl">${progTitle()}</h2><div class="sechr"><button class="plus" aria-label="Add a program" title="Add a program" onclick="progForm()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="vall-btn" onclick="progViewAll()">View all</button></div></div><div id="psec">${psecHtml()}</div></div></section>`;
-adStart();hBind();heroFit()}
+adStart();hBind();heroFit();dsecSort()}
 
 /* ===== Home: "Best resorts" profile cards (host photo, name and place; tap opens that resort's rooms page) ===== */
 const PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
@@ -49,6 +49,8 @@ let Q=QDEF();
 function searchFor(q,a='',b='',g=2){Q={...Q,q,in:a,out:b,g:+g};go('resorts')}
 /* ===== Home top cards: admin hero cards for the chosen district (all districts when none is chosen); falls back to top stays ===== */
 function heroOpen(id){const h=(S.hero||[]).find(x=>x.id===id);if(!h)return;
+const T={programs:progViewAll,resorts:resViewAll,destinations:destViewAll,stays:stayViewAll};
+if(h.target&&T[h.target])return T[h.target]();if(h.target==='none')return;
 if(h.listing_id){if(allActs().some(a=>a.id===h.listing_id))return aDetail(h.listing_id);if(all().some(r=>r.id===h.listing_id))return detail(h.listing_id)}
 if(h.place_id)districtGo(h.place_id)}
 /* district cards first, then the cards the admin made for ALL districts (place_id null) */
@@ -57,7 +59,7 @@ STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.8 6.3.9
 HRT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9-9.6C2 7.600 4.100 4.800 7.200 4.800c1.900 0 3.700 1 4.800 2.700 1.100-1.700 2.900-2.700 4.800-2.700 3.100 0 5.200 2.800 4.200 6.100-1.500 5-9 9.600-9 9.600z"/></svg>',
 heart=id=>`<button type="button" class="adh${S.favs.includes(id)?' on':''}" aria-label="Save to favourites" aria-pressed="${S.favs.includes(id)}" onclick="event.stopPropagation();fav('${id}')">${HRT}</button>`,
 foot=(name,place,price,x)=>`<div class="adb"><div class="adn"><b>${esc(name)}</b><span>${PIN}${esc(place)}</span></div>${price!=null?`<em class="adp">${x?priceTag(x,price):money(price)}<small> / night</small></em>`:''}</div>`;
-if(H.length){const pl=h=>h.place_id?placeById(h.place_id):null,st=h=>h.listing_id?all().find(r=>r.id===h.listing_id):null;return `<div class="ads" id="ads">${H.map(h=>{const r=st(h);return `<article class="ad" onclick="heroOpen('${h.id}')" style="background-image:url('${esc(h.photo)}')"><span class="adt">${STAR}${esc(h.tag||'Featured')}</span>${r?heart(r.id):''}${foot(h.title,h.subtitle||(pl(h)?pl(h).city+', '+pl(h).state:''),r?r.price:null,r)}</article>`}).join('')}</div>${dots(H.length)}`}
+if(H.length){const pl=h=>h.place_id?placeById(h.place_id):null,st=h=>h.listing_id?all().find(r=>r.id===h.listing_id):null;return `<div class="ads" id="ads">${H.map(h=>{const r=st(h);return `<article class="ad${h.target==='none'?' nolink':''}"${h.target==='none'?'':` onclick="heroOpen('${h.id}')"`} style="background-image:url('${esc(h.photo)}')">${h.tag||h.title?`<span class="adt">${STAR}${esc(h.tag||'Featured')}</span>`:''}${r?heart(r.id):''}${h.title?foot(h.title,h.subtitle||(pl(h)?pl(h).city+', '+pl(h).state:''),r?r.price:null,r):''}</article>`}).join('')}</div>${dots(H.length)}`}
 const at=L?' in '+esc(L.city):'';
 return stays.length?`<div class="ads" id="ads">${stays.slice(0,5).map((r,i)=>`<article class="ad" onclick="detail('${r.id}')" style='background-image:${cover(r)}'><span class="adt">${STAR}${['Featured','Top rated','Popular','New','New'][i]}</span>${heart(r.id)}${foot(r.name,[r.city,r.state].filter(Boolean).join(', '),r.price,r)}</article>`).join('')}</div>${dots(Math.min(5,stays.length))}`:`<div class="empty">No stays are published${at||' yet'}.${L?' Pick another location from the header.':''}</div>`}
 /* ===== Hero slideshow ===== */

@@ -389,3 +389,13 @@ body.adm{--green:#1c2733;--navy:#1c2733;--gold:#5b4fe0;--vi:#5b4fe0;--vt:#eeedff
 .lds{margin:0 0 26px}
 .ldh{margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid #c5a46d;font-size:1.25rem}
 .ldh .sub{font-size:.85rem;font-weight:500}
+
+.hpv{aspect-ratio:16/9}
+
+.hsg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.hsg button,.hll button{border:1px solid #e2dccb;background:#fff;border-radius:99px;padding:9px 14px;font:600 .85rem Manrope,sans-serif;color:#163d32;cursor:pointer;min-height:40px}
+.hsg button.on,.hll button.on{background:#163d32;color:#fff;border-color:#163d32}
+.hlq{width:100%;margin:6px 0}
+.hll{max-height:230px;overflow:auto;border:1px solid #e2dccb;border-radius:16px;padding:6px;display:flex;flex-direction:column;gap:6px;background:#fbf9f3}
+.hll button{border-radius:12px;text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.hll button small{opacity:.7;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

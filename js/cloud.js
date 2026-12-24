@@ -10,11 +10,28 @@ const CLOUD = (() => {
     if (token) headers.Authorization = 'Bearer ' + token;
     if (turnstile) headers['X-Turnstile-Token'] = turnstile;
     if (raw === undefined) headers['Content-Type'] = 'application/json'; else headers['Content-Type'] = contentType;
-    let res;
-    try {
-      res = await fetch(CFG.API_BASE + path, { method: 'POST', headers, body: raw !== undefined ? raw : JSON.stringify(body || {}) });
-    } catch (e) { throw new Error('Could not reach the server. Check your connection and try again.'); }
-    const data = await res.json().catch(() => null);
+    let res, data;
+    if (raw !== undefined && typeof XMLHttpRequest !== 'undefined') {
+      /* file upload: XMLHttpRequest so the real sent bytes can drive the button's 0-100% animation (upReport in js/util.js) */
+      const id = {}, tot = raw.size || 0;
+      if (window.upReport) window.upReport(id, 0, tot);
+      try {
+        res = await new Promise((ok, no) => {
+          const x = new XMLHttpRequest(); x.open('POST', CFG.API_BASE + path);
+          for (const k in headers) x.setRequestHeader(k, headers[k]);
+          x.upload.onprogress = e => { if (window.upReport && e.lengthComputable) window.upReport(id, e.loaded, e.total); };
+          x.onload = () => { if (window.upReport) window.upReport(id, tot, tot); let j = null; try { j = JSON.parse(x.responseText); } catch (e) {} ok({ ok: x.status >= 200 && x.status < 300, status: x.status, json: async () => j }); };
+          x.onerror = x.ontimeout = () => no(new Error('net'));
+          x.send(raw);
+        });
+      } catch (e) { throw new Error('Could not reach the server. Check your connection and try again.'); }
+      data = await res.json();
+    } else {
+      try {
+        res = await fetch(CFG.API_BASE + path, { method: 'POST', headers, body: raw !== undefined ? raw : JSON.stringify(body || {}) });
+      } catch (e) { throw new Error('Could not reach the server. Check your connection and try again.'); }
+      data = await res.json().catch(() => null);
+    }
     if (!res.ok) {
       const err = new Error((data && data.error && data.error.message) || 'Something went wrong. Please try again.');
       err.status = res.status; err.code = data && data.error && data.error.code; throw err;

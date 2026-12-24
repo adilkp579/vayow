@@ -95,12 +95,24 @@ const contactErr=(p,E)=>{const ok=x=>{const d=String(x).replace(/\D/g,'');return
 if(!ok($('#'+p+'p').value))E[p+'p']='Enter your contact number';if(!ok($('#'+p+'w').value))E[p+'w']='Enter your WhatsApp number'};
 
 /* ===== Submit / upload button animation: press -> spinner + moving bar -> green tick (or shake on error) ===== */
-const btnBusy=(b,txt)=>{if(b.dataset.idle===undefined)b.dataset.idle=b.innerHTML;b.disabled=true;b.classList.remove('bf','bd');b.classList.add('ld','bp');b.innerHTML=`<i class="aus"></i><span>${txt}</span>`};
-const btnReset=(b,idle)=>{b.disabled=false;b.classList.remove('ld','bp','bd');b.innerHTML=idle!==undefined&&idle!==''?idle:(b.dataset.idle||'')};
+/* Progress: while a button is busy it shows a gold fill + a 0-100% counter. Real file bytes (upReport, called by CLOUD.request) drive it;
+   with no file it creeps to ~90% and jumps to 100% when the work is done. The number eases quickly so it always feels fast. */
+const UPG={b:null,f:new Map(),shown:0,t0:0,raf:0,hold:0};
+function upReport(id,loaded,total){UPG.f.set(id,[loaded,total||1])}
+function upTarget(){let l=0,t=0;UPG.f.forEach(v=>{l+=v[0];t+=v[1]});const el=(performance.now()-UPG.t0)/1000;
+ if(t>0){const real=l/t*93;return Math.max(real,Math.min(real+4,96)*(l>=t?1:0))}   /* all bytes sent: wait ~96% for the server to save */
+ return 90*(1-Math.exp(-el/1.6))}
+function upLoop(){const b=UPG.b;if(!b||!b.isConnected){UPG.raf=0;return}
+ const tg=upTarget();UPG.shown+=Math.max((tg-UPG.shown)*.22,tg>UPG.shown?.15:0);if(UPG.shown>tg)UPG.shown=tg;
+ const n=Math.min(100,Math.round(UPG.shown));b.style.setProperty('--p',UPG.shown.toFixed(1));const e=b.querySelector('.pct');if(e)e.textContent=n+'%';
+ UPG.raf=requestAnimationFrame(upLoop)}
+function upStop(){UPG.b=null;UPG.f.clear();if(UPG.raf)cancelAnimationFrame(UPG.raf);UPG.raf=0}
+const btnBusy=(b,txt)=>{if(b.dataset.idle===undefined)b.dataset.idle=b.innerHTML;upStop();UPG.b=b;UPG.shown=0;UPG.t0=performance.now();b.disabled=true;b.classList.remove('bf','bd');b.classList.add('ld','bp');b.style.setProperty('--p','0');b.innerHTML=`<i class="aus"></i><span>${txt}</span><b class="pct">0%</b>`;UPG.raf=requestAnimationFrame(upLoop)};
+const btnReset=(b,idle)=>{if(UPG.b===b)upStop();b.style.removeProperty('--p');b.disabled=false;b.classList.remove('ld','bp','bd');b.innerHTML=idle!==undefined&&idle!==''?idle:(b.dataset.idle||'')};
 const btnFail=(b,idle)=>{btnReset(b,idle);b.classList.add('bf');setTimeout(()=>b.classList.remove('bf'),500)};
 /* validation failed: show each message, shake the button, scroll the first problem into view (so a top-of-form error is never missed) */
 const formFail=(E,btn)=>{let first=null;for(const k in E){const e=document.getElementById('e_'+k);if(e){e.textContent=E[k];if(!first)first=e}}if(btn){btn.classList.remove('bf');void btn.offsetWidth;btn.classList.add('bf');setTimeout(()=>btn.classList.remove('bf'),500)}if(first){try{first.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}}const m=first&&first.textContent;if(m&&typeof toast==='function')toast(m)};
-const btnDone=(b,txt)=>{b.classList.remove('ld','bp');b.classList.add('bd');b.innerHTML=`<svg class="bck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>${txt||'Done'}</span>`;return new Promise(r=>setTimeout(r,800))};
+const btnDone=(b,txt)=>{if(UPG.b===b)upStop();b.style.setProperty('--p','100');b.classList.remove('ld','bp');b.classList.add('bd');b.innerHTML=`<svg class="bck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>${txt||'Done'}</span>`;return new Promise(r=>setTimeout(r,800))};
 
 /* one-line heading shown big above a description (stays, activities, destinations, programs) */
 const tagH=t=>t?`<h2 class="tgl">${esc(t)}</h2>`:'';

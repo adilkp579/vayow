@@ -1591,3 +1591,14 @@ nav svg.ni{width:24px;height:24px;fill:initial;stroke:none;stroke-width:0;flex:n
 #home .hbox .tl{background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.38));-webkit-backdrop-filter:blur(18px) saturate(190%);backdrop-filter:blur(18px) saturate(190%);border:1px solid rgba(255,255,255,.62);box-shadow:0 14px 36px rgba(8,24,19,.28),inset 0 1.5px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.25)}
 #home .hbox .tile{color:#14211b;text-shadow:0 1px 0 rgba(255,255,255,.5)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#home .hbox .tl{background:rgba(255,255,255,.88)}}
+/* filter button: just the icon, no round background */
+.sbar .hfl,.hbox .hfl,.sbx .hfl{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.hbox .hfl:active,.sbar .hfl:active,.sbx .hfl:active{opacity:.6}
+/* light blur (5px) on the Home search bar and the icon-buttons card */
+#home .sbar .hsr{-webkit-backdrop-filter:blur(5px) saturate(160%);backdrop-filter:blur(5px) saturate(160%)}
+#home .hbox .tl{-webkit-backdrop-filter:blur(5px) saturate(170%);backdrop-filter:blur(5px) saturate(170%)}
+
+/* hero cards: always 16:9, photo-only cards are not clickable */
+.ad,.ad:only-child{aspect-ratio:16/9}
+.ad.nolink{cursor:default}
+@media(min-width:760px){.ad{aspect-ratio:16/9}.ad:only-child{flex:0 0 72%;aspect-ratio:16/9;margin:0 auto}}
