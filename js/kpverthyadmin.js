@@ -8,7 +8,10 @@
    const placeTxt = l => (l.places ? `${esc(l.places.city)}, ${esc(l.places.state)}${l.places.country ? ', ' + esc(l.places.country) : ''}` : '—');
    /* countries already added (suggestions for the Country field) */
    const countries = () => [...new Set((A.R.places || A.places).map(p => (p.country || 'India').trim()))].sort((a, b) => a.localeCompare(b));
-   const countryFld = (id, v) => `${fld(id, 'Country', v, 'text', 'e.g. India', 'list="cdl"')}<datalist id="cdl">${countries().map(c => `<option value="${esc(c)}">`).join('')}</datalist>`;
+   const optsH = (L, v, none) => L.length ? L.map(x => `<option value="${esc(x)}"${lc(x) === lc(v) ? ' selected' : ''}>${esc(x)}</option>`).join('') : `<option value="">${none}</option>`;
+   const countryFld = (id, v) => `<label>Country<select id="${id}">${optsH(countries(), v, 'Add a country first')}</select></label><div class="err" id="e_${id}"></div>`;
+   /* states already added in one country */
+   const statesIn = c => [...new Set((A.R.places || A.places).filter(p => lc(p.country || 'India') === lc(c)).map(p => p.state.trim()))].sort((a, b) => a.localeCompare(b));
    const ctryOfP = p => (p.country || 'India').trim();
    const chk = r => { if (r.error) throw r.error; return r.data; };
    
@@ -595,8 +598,9 @@
    
    function placeForm(id, preset = '') {
      const p = id ? A.places.find(x => x.id === id) : null, ph = p ? [...(p.photos || [])] : [];
-     modal(p ? 'Edit district' : 'Add district', `<form id="pf" novalidate><div class="two">${fld('pc', 'District', p?.city)}${fld('ps', 'State', p?.state ?? preset)}</div>
-   <div style="margin-top:12px">${countryFld('pcn', p?.country ?? ((preset && (A.places.find(x => x.state === preset) || {}).country) || A.ctry || countries()[0] || 'India'))}</div>
+     modal(p ? 'Edit district' : 'Add district', `<form id="pf" novalidate>   <div style="margin-top:12px">${countryFld('pcn', p?.country ?? ((preset && (A.places.find(x => x.state === preset) || {}).country) || A.ctry || countries()[0] || 'India'))}</div>
+   <div style="margin-top:12px"><label>State<select id="ps"></select></label><div class="err" id="e_ps"></div></div>
+   <div style="margin-top:12px">${fld('pc', 'District', p?.city)}</div>
    <p class="sub" style="margin-top:4px">Visitors from this country see this district. The site detects each visitor's country automatically.</p>
    <p class="sub" style="margin:14px 0 8px"><b>Photos</b> · up to 3 (1 main + 2 more). Upload landscape photos, <b>960 × 540 px (16:9)</b> or larger in the same shape, under 8 MB each; they are cropped to 16:9 automatically. Optional. Shown on the state card, the district card and the district page.</p>
    <div class="slots wide">${slotsHtml('sl')}</div><div class="err" id="e_pph"></div>
@@ -606,6 +610,8 @@
    <p class="sub" style="margin-top:4px">Needed so a visitor's live location can find this district. Right-click the spot on Google Maps to copy the numbers. If the Maps link above contains them, they are filled in automatically.</p>
    <label style="margin-top:12px">Description<textarea id="pd" rows="3" maxlength="600">${esc(p?.description || '')}</textarea></label>
    <div class="row"><button class="btn g" id="pgo">${p ? 'Save changes' : 'Add district'}</button></div></form>`);
+     const fillSt = v => { $('#ps').innerHTML = optsH(statesIn($('#pcn').value), v, 'Add a state in this country first'); };
+     fillSt(p?.state ?? preset); $('#pcn').onchange = () => fillSt('');
      photoSlots('#pf', 'sl', ph, $('#e_pph'), crop169);
      const PV = vlRows($('#pvw'), $('#pvadd'), $('#e_pvd'), p ? ((p.video_links && p.video_links.length) ? p.video_links : (p.video_url ? [p.video_url] : [])) : []);
      $('#pf').onsubmit = async e => {

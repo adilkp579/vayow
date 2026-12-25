@@ -1488,10 +1488,10 @@ body.sbin .sbar .hsr input{font-size:.8rem;font-weight:700}
 #alldest .dcv{min-width:0;display:flex;flex-direction:column;gap:8px}
 #alldest .dcv .dest{width:100%}
 #alldest .dcr{display:flex;align-items:center;gap:8px;min-width:0}
-#alldest .dcr .dnm{flex:1 1 auto;min-width:0;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:1rem;line-height:1.2;color:var(--ink,#1b1b17);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-#alldest .dcr .dgo{flex:none;border:1px solid #163d3233;background:#163d32;color:#fff;border-radius:99px;padding:6px 9px;font:700 .68rem Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer;min-height:32px}
-#alldest .dcr .dgo:active{transform:scale(.97)}#alldest .dcr .dgo:focus-visible{outline:2px solid #c5a46d;outline-offset:2px}
-@media(min-width:760px){#alldest .dcr .dnm{font-size:1.25rem}#alldest .dcr .dgo{font-size:.8rem;padding:8px 14px}}
+#alldest .dcr .dnm,#allprog .dcr .dnm,#dpan2 .dcr .dnm{flex:1 1 auto;min-width:0;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:1rem;line-height:1.2;color:var(--ink,#1b1b17);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#alldest .dcr .dgo,#allprog .dcr .dgo,#dpan2 .dcr .dgo{flex:none;border:1px solid #163d3233;background:#163d32;color:#fff;border-radius:99px;padding:6px 9px;font:700 .68rem Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer;min-height:32px}
+#alldest .dcr .dgo:active,#allprog .dcr .dgo:active,#dpan2 .dcr .dgo:active{transform:scale(.97)}#alldest .dcr .dgo:focus-visible,#allprog .dcr .dgo:focus-visible,#dpan2 .dcr .dgo:focus-visible{outline:2px solid #c5a46d;outline-offset:2px}
+@media(min-width:760px){#alldest .dcr .dnm,#allprog .dcr .dnm,#dpan2 .dcr .dnm{font-size:1.25rem}#alldest .dcr .dgo,#allprog .dcr .dgo,#dpan2 .dcr .dgo{font-size:.8rem;padding:8px 14px}}
 /* View all destinations: bigger cards, less side space */
 @media(max-width:759px){#alldest .vagrid{padding:0 2px;gap:8px}#alldest .dcr{gap:6px}}
 @media(min-width:760px){#alldest .wrap{max-width:1400px;padding:0 14px}#alldest .vagrid{gap:14px}}
@@ -1602,3 +1602,30 @@ nav svg.ni{width:24px;height:24px;fill:initial;stroke:none;stroke-width:0;flex:n
 .ad,.ad:only-child{aspect-ratio:16/9}
 .ad.nolink{cursor:default}
 @media(min-width:760px){.ad{aspect-ratio:16/9}.ad:only-child{flex:0 0 72%;aspect-ratio:16/9;margin:0 auto}}
+
+/* ===== District page: 3 equal outline cards on one line ===== */
+.p3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 4px 0}
+.p3c{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:86px;padding:10px 6px;border:1px solid #163d3240;border-radius:16px;background:none;color:var(--green);text-align:center;text-decoration:none}
+.p3c b{font-size:.95rem;max-width:100%;overflow-wrap:anywhere}
+.p3c span{font-size:.74rem;font-weight:600;color:var(--muted)}
+.p3c svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+a.p3c:focus-visible{outline:2px solid #c5a46d;outline-offset:2px}
+/* ===== View all programs: same card as View all destinations ===== */
+#allprog .dest{min-width:0;overflow:hidden}
+#allprog .dcv{min-width:0;display:flex;flex-direction:column;gap:8px}
+#allprog .dcv .dest{width:100%}
+#allprog .dcr{display:flex;align-items:center;gap:8px;min-width:0}
+@media(max-width:759px){#allprog .vagrid{padding:0 2px;gap:8px}#allprog .dcr{gap:6px}}
+@media(min-width:760px){#allprog .wrap{max-width:1400px;padding:0 14px}#allprog .vagrid{gap:14px}}
+
+/* Navigation bar only on its 5 pages: Home, Resorts, Activities, Bookings, Profile */
+body.nonav nav{display:none}
+
+/* detail page: 3 tabs and Near destination cards */
+.tabs.dpnav button{font-size:.76rem;padding:10px 4px}
+#dpan2 .dcv{min-width:0;display:flex;flex-direction:column;gap:8px}
+#dpan2 .dcv .dest{width:100%;min-width:0}
+#dpan2 .dcr{display:flex;align-items:center;gap:6px;min-width:0}
+
+/* destination page: 2 buttons (weather, km + time) */
+.p3.p2{grid-template-columns:repeat(2,minmax(0,1fr))}

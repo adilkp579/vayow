@@ -43,11 +43,15 @@ function optPick(i, k) {
 
 
 /* ===== Under the like / comment icons: two glass-navbar buttons. 1 = About this stay / experience (as before), 2 = the other cards of the same owner. Only what is below the navbar changes ===== */
-const dpNav = act => `<div class="tabs dpnav" id="dpnav" role="tablist" aria-label="Details"><button type="button" role="tab" class="on" aria-selected="true" onclick="dpTab(0)">${act ? 'About this experience' : 'About this stay'}</button><button type="button" role="tab" aria-selected="false" onclick="dpTab(1)">From this owner</button></div>`;
+const dpNav = act => `<div class="tabs dpnav" id="dpnav" role="tablist" aria-label="Details"><button type="button" role="tab" class="on" aria-selected="true" onclick="dpTab(0)">${act ? 'About this experience' : 'About this stay'}</button><button type="button" role="tab" aria-selected="false" onclick="dpTab(1)">From this owner</button><button type="button" role="tab" aria-selected="false" onclick="dpTab(2)">Near destination</button></div>`;
 function dpTab(i) {
   const act = D.kind === 'act', r = act ? actOf(D.id) : find(D.id), p1 = $('#dpan1'), p2 = $('#dpan2'); if (!r || !p1 || !p2) return;
   $$('#dpnav button').forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
-  p1.hidden = i !== 0; p2.hidden = i !== 1;
+  p1.hidden = i !== 0; p2.hidden = i === 0;
+  if (i === 2) {
+    const N = (r.near || []).map(id => S.dests.find(d => d.id === id)).filter(Boolean);
+    p2.innerHTML = N.length ? `<h3 style="margin:22px 0 10px">Near destination</h3><div class="vagrid">${N.map(deCardV).join('')}</div>` : `<div class="empty" style="margin-top:18px"><h3>No near destination added</h3><p>The owner has not added a near destination yet.</p></div>`;
+  }
   if (i === 1) {
     const mine = x => r.owner && x.owner === r.owner && x.id !== r.id, L = [...S.props.filter(mine).map(card), ...S.prods.filter(mine).map(actCard)];
     p2.innerHTML = L.length ? `<h3 style="margin:22px 0 10px">More from this owner</h3><div class="grid hg">${L.join('')}</div>` : `<div class="empty" style="margin-top:18px"><h3>Nothing else uploaded yet</h3><p>This owner has not uploaded any other stay or experience yet.</p></div>`;
