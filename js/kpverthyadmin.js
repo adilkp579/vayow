@@ -651,8 +651,10 @@
    <p class="sub" style="margin:14px 0 8px"><b>Photos</b> · up to 3 (1 main + 2 more). Landscape photos, <b>960 × 540 px (16:9)</b>, under 8 MB each; cropped to 16:9 automatically. Optional. Shown on the state card and the state page.</p>
    <div class="slots wide">${slotsHtml('ssl')}</div><div class="err" id="e_sph"></div>
    <label style="margin-top:12px">Description (optional)<textarea id="sds" rows="3" maxlength="600">${esc(sr?.description || '')}</textarea></label>
+   <div style="margin-top:12px"><p class="sub" style="margin:0 0 4px"><b>Video links</b> \u00b7 optional, up to 5. YouTube, Instagram (post/reel) or Facebook. Shown on the state page.</p><div id="svw"></div><div class="err" id="e_svd"></div><button type="button" class="btn o sm" id="svadd">+ Add more link</button></div>
    <div class="err" id="se"></div><div class="row"><button class="btn g" id="sgo">${old ? 'Save changes' : 'Add state'}</button></div></form>`);
      photoSlots('#sf', 'ssl', ph, $('#e_sph'), crop169);
+     const SV = vlRows($('#svw'), $('#svadd'), $('#e_svd'), sr?.video_links || []);
      $('#sf').onsubmit = async e => {
        e.preventDefault(); $('#se').textContent = ''; const sn = $('#sn').value.trim(), sd = old ? '' : $('#sd').value.trim(), cn = $('#scn').value.trim();
        if (cn.length < 2) return $('#e_scn').textContent = 'Enter the country';
@@ -676,6 +678,8 @@
          // State names are matched ignoring case everywhere else ("Kerala" = "kerala"), so update the EXISTING row instead of creating a second one
          // that differs only in case (the site would keep showing the first/old row), and remove any such duplicates.
          const same = A.states.filter(x => x.name.toLowerCase() === sn.toLowerCase() && !(old && sn !== old && x.name === old)), keep = same.find(x => x.name === sn) || same[0], body = { photos: urls, description: $('#sds').value.trim() };
+         if (SV.get().some(x => !videoEmbed(x))) throw new Error('Use a full YouTube, Instagram (post/reel) or Facebook video link');
+         if (SV.get().length || sr?.video_links?.length) body.video_links = SV.get();
          if (keep) {
            const r = await SB.from('states').update(body).eq('name', keep.name); if (r.error) throw r.error;
            for (const x of same) if (x.name !== keep.name) await SB.from('states').delete().eq('name', x.name);

@@ -1629,3 +1629,7 @@ body.nonav nav{display:none}
 
 /* destination page: 2 buttons (weather, km + time) */
 .p3.p2{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* video cards: one 3D play icon for YouTube, Instagram and Facebook (card size unchanged) */
+.pt.pv{background:#262626 url(../img/video-icon.webp) center/contain no-repeat!important}
+.pt.pv i,.pt.pv small{visibility:hidden}

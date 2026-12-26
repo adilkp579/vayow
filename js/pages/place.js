@@ -12,7 +12,7 @@
    }
    function stateGo(st) {
      const ps = S.places.filter(p => p.state === st), ph = statePhotos(st), sr = stateRow(st);
-     PLC = { title: st, sub: ps.length + ' district' + (ps.length === 1 ? '' : 's'), type: '', desc: (sr && sr.description) || '', location: '', link: '', video: '', videos: [], placeId: '', state: st, district: null,
+     PLC = { title: st, sub: ps.length + ' district' + (ps.length === 1 ? '' : 's'), type: '', desc: (sr && sr.description) || '', location: '', link: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(st + ', ' + ((S.places.find(x => x.state === st) || {}).country || 'India')), video: '', videos: (sr && sr.video_links) || [], placeId: '', state: st, district: null,
        photos: ph.length ? ph.slice(0, 3).map(bgUrl) : [scene('#163D32', '#C5A46D', 4, 'forest')] };
      go('place');
    }
@@ -51,7 +51,7 @@
    }
    /* District page: Weather, Direction and State (stays + activities) as 3 equal cards on one line */
    function pinfo3(s, a) {
-     const d = PLC.district, to = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(d.city + ', ' + d.state);
+     const d = PLC.district || { state: PLC.state }, to = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent((d.city ? d.city + ', ' : '') + d.state);
      return `<div class="p3"><div class="p3c"><b id="wxt">--\u00b0</b><span id="wxs">Weather</span></div><a class="p3c" href="${esc(to)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 21 3l-8 18-2-8z"/></svg><span>Direction</span></a><div class="p3c"><b>${esc(d.state)}</b><span>${s} stay${s === 1 ? '' : 's'} \u00b7 ${a} activit${a === 1 ? 'y' : 'ies'}</span></div></div>`;
    }
    async function wxFill(d) {
@@ -63,7 +63,7 @@
          if (!r) return; at = [r.latitude, r.longitude];
        }
        const c = (await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${at[0]}&longitude=${at[1]}&current=temperature_2m,weather_code`)).json()).current;
-       if (!c || (PLC.district !== d && PLC.destId !== d.id) || !$('#wxt')) return;
+       if (!c || (PLC.district !== d && PLC.destId !== d.id && PLC.state !== d.forState) || !$('#wxt')) return;
        const k = c.weather_code;
        $('#wxt').textContent = Math.round(c.temperature_2m) + '\u00b0C';
        $('#wxs').textContent = k === 0 ? 'Clear' : k <= 3 ? 'Cloudy' : k <= 48 ? 'Fog' : k <= 67 ? 'Rain' : k <= 77 ? 'Snow' : k <= 82 ? 'Showers' : 'Thunderstorm';
@@ -102,7 +102,7 @@
      $('#place').innerHTML = `<section style="padding-top:100px"><div class="wrap"><div class="plhd"><button class="btn o sm" onclick="goBack('home')">\u2190 Back</button><h1 class="plname">${esc(PLC.title)}</h1></div>
    <div class="phero" id="plm" style='background-image:${PLC.photos[0]}'>${PLC.type ? `<div class="phb"><span class="tag">${esc(PLC.type)}</span></div>` : ''}</div>
    ${PLG.length > 1 ? `<div class="pts pplts">${PLG.map((x, i) => typeof x === 'string' ? `<button class="pt${i ? '' : ' on'}" aria-label="Photo ${i + 1}" onclick="plSet(${i})" style='background-image:${x}'></button>` : `<button class="pt pv" aria-label="Play ${x.label} video" onclick="plSet(${i})"><i>\u25b6</i><small>${x.label}</small></button>`).join('')}</div>` : ''}
-   ${PLC.district ? pinfo3(stays.length, acts.length) : `<div class="pbar"${PLC.destId ? ` data-did="${PLC.destId}"` : ''}><div class="psoc" style="margin:0">${PLC.destId ? socBtns(PLC.destId, dsoc(PLC.destId)) : ''}</div><div class="dsr2"><b>${esc(PLC.sub)}</b><span>${stays.length} stay${stays.length === 1 ? '' : 's'} \u00b7 ${acts.length} activit${acts.length === 1 ? 'y' : 'ies'}</span></div></div>${PLC.destId && S.dests.some(x => x.id === PLC.destId) ? dinfo2(S.dests.find(x => x.id === PLC.destId)) : ''}`}
+   ${PLC.district || PLC.state ? pinfo3(stays.length, acts.length) : `<div class="pbar"${PLC.destId ? ` data-did="${PLC.destId}"` : ''}><div class="psoc" style="margin:0">${PLC.destId ? socBtns(PLC.destId, dsoc(PLC.destId)) : ''}</div><div class="dsr2"><b>${esc(PLC.sub)}</b><span>${stays.length} stay${stays.length === 1 ? '' : 's'} \u00b7 ${acts.length} activit${acts.length === 1 ? 'y' : 'ies'}</span></div></div>${PLC.destId && S.dests.some(x => x.id === PLC.destId) ? dinfo2(S.dests.find(x => x.id === PLC.destId)) : ''}`}
    ${PLC.tag ? `<h2 class="tgl" style="margin:18px 4px 0">${esc(PLC.tag)}</h2>` : ''}${PLC.desc ? `<p class="dtx" style="margin:${PLC.tag ? 8 : 16}px 4px 0">${esc(PLC.desc)}</p>` : ''}
    ${PLC.town ? `<div class="sum"><div><span>Town</span><span>${esc(PLC.town)}</span></div><div><span>Street</span><span style="text-align:right">${esc(PLC.street)}</span></div>${PLC.landmark ? `<div><span>Landmark</span><span style="text-align:right">${esc(PLC.landmark)}</span></div>` : ''}</div>` : PLC.location ? `<div class="sum"><div><span>Location</span><span style="text-align:right">${esc(PLC.location)}</span></div></div>` : ''}
    ${vlinks.length ? `<div class="row" style="margin:14px 4px 0">${vlinks.filter(safeUrl).map((u, k) => `<a class="btn o sm" style="text-decoration:none;display:inline-block" href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer">\u25b6 Watch video ${k + 1}</a>`).join('')}</div>` : ''}
@@ -111,6 +111,8 @@
    ${nearHtml()}
    <div class="pcols">${col('Stays', stays, card, 'No stays here yet.')}${col('Activities', acts, actCard, 'No activities here yet.')}</div></div></section>`;
      if (PLC.district) wxFill(PLC.district);
+     const sp = PLC.state && S.places.find(x => x.state === PLC.state);   // state weather is taken from its first district
+     if (sp) wxFill(Object.assign({}, sp, { forState: PLC.state }));
      const dd = PLC.destId && S.dests.find(x => x.id === PLC.destId); if (dd) dinfoFill(dd);
      const m = $('#plm'); let x0 = null;                      // swipe the main photo on touch screens
      m.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
